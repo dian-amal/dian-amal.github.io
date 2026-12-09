@@ -1,0 +1,425 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sedikit di Jalan, Pekat di Udara — Infografis Prohealth.id</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Jost:wght@300;400;600;800&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --brick:#A63D2A; --brick-d:#6E2417; --brick-m:#C8644A; --brick-l:#E6B3A3; --blush:#F8EAE4;
+  --paper:#FFFCFA; --ink:#2B1B17; --muted:#7A6560;
+  --h:'Jost','Helvetica Neue',Arial,sans-serif; --b:'Source Sans 3','Helvetica Neue',Arial,sans-serif;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:#F1E7E2;color:var(--ink);font-family:var(--b);font-size:17px;line-height:1.5;-webkit-font-smoothing:antialiased}
+.sheet{max-width:1100px;margin:0 auto;background:var(--paper);box-shadow:0 0 0 1px #ead7cf;overflow:hidden}
+button{font-family:inherit}
+.clickable{cursor:pointer;transition:transform .2s,filter .2s}
+.clickable:hover{filter:brightness(1.08)}
+.clickable:focus-visible{outline:3px solid var(--brick);outline-offset:3px}
+svg .clickable:hover{transform:translateY(-3px)}
+.hint{display:inline-flex;align-items:center;gap:6px;font-size:13px;color:var(--brick);font-weight:600}
+.hint::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--brick);animation:pulse 1.6s infinite}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(166,61,42,.5)}100%{box-shadow:0 0 0 10px rgba(166,61,42,0)}}
+
+.toolbar{position:sticky;top:0;z-index:20;display:flex;justify-content:space-between;align-items:center;padding:10px 28px;background:rgba(255,252,250,.94);backdrop-filter:blur(6px);border-bottom:1px solid #f0dcd4;font-size:13px}
+.toolbar .brand{font-family:var(--h);font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--brick)}
+.btn{border:1.5px solid var(--brick);background:var(--brick);color:#fff;padding:8px 16px;border-radius:999px;font-weight:600;font-size:13px;cursor:pointer}
+.btn:hover{background:var(--brick-d);border-color:var(--brick-d)}
+
+.hero{padding:44px 56px 0}
+.kicker{font-family:var(--h);text-transform:uppercase;letter-spacing:.22em;font-size:13px;color:var(--brick-m);font-weight:600}
+h1{font-family:var(--h);font-weight:300;font-size:clamp(40px,7vw,84px);line-height:.98;margin:8px 0 12px;color:var(--brick-d);text-transform:uppercase}
+h1 b{font-weight:800;color:var(--brick)}
+.lede{max-width:560px;font-size:18px;color:#4a3732;margin:0}
+.hero-art{display:block;width:100%;height:auto;margin-top:10px}
+
+section.chapter{padding:36px 56px 32px}
+.ch-num{font-family:var(--h);font-weight:800;font-size:15px;color:#fff;background:var(--brick);width:36px;height:36px;border-radius:50% 50% 50% 8px;display:inline-grid;place-items:center;margin-bottom:8px}
+h2{font-family:var(--h);font-weight:400;font-size:clamp(26px,3.6vw,40px);line-height:1.08;margin:0 0 8px;color:var(--brick-d)}
+h2 em{font-style:normal;font-weight:800;color:var(--brick)}
+.sub{color:#4a3732;max-width:600px;margin:0 0 16px}
+.src{font-size:12.5px;color:var(--muted);margin-top:12px}
+.src b{color:var(--brick)}
+
+/* ch1: dua bar 100 segmen */
+.strip-row{display:grid;grid-template-columns:120px 1fr 110px;gap:16px;align-items:center;padding:12px 0;border-bottom:1px solid #f1e0d9}
+.strip-row .lb{font-weight:700;line-height:1.2}
+.strip-row .lb small{display:block;font-weight:400;color:var(--muted);font-size:12.5px}
+.strip{display:flex;gap:2px;height:38px}
+.strip i{flex:1;background:var(--blush);border-radius:2px;transition:background .4s}
+.strip i.on{background:var(--brick)}
+.strip-row .pc{font-family:var(--h);font-weight:800;font-size:46px;line-height:1;color:var(--brick);text-align:right}
+
+/* ch2 */
+.toggle{display:inline-flex;border:1.5px solid var(--brick);border-radius:999px;overflow:hidden;margin:2px 0 10px}
+.toggle button{border:0;background:transparent;color:var(--brick);padding:7px 14px;font-weight:600;font-size:14px;cursor:pointer}
+.toggle button.active{background:var(--brick);color:#fff}
+.nox-row{display:grid;grid-template-columns:150px 1fr;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid #f1e0d9}
+.nox-row .veh{display:flex;flex-direction:column;gap:2px;font-weight:600;font-size:15px}
+.nox-row .veh svg{width:120px;height:auto}
+.clouds{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.cloud{width:42px;height:30px;transition:opacity .4s,transform .4s}
+.cloud.hide{opacity:.12;transform:scale(.8)}
+.nox-val{font-family:var(--h);font-weight:800;font-size:32px;color:var(--brick);margin-left:10px}
+
+/* simulator */
+.sim{background:var(--brick-d);color:#fff;padding:40px 56px 44px}
+.sim .ch-num{background:#fff;color:var(--brick-d)}
+.sim h2{color:#fff}.sim h2 em{color:#FFC9B8}
+.sim .sub{color:#f4d9d1}
+.sim .src{color:#e7bfb3}.sim .src b{color:#fff}
+.controls{display:grid;grid-template-columns:1fr 1fr 1.4fr;gap:20px;margin:18px 0 6px}
+.ctl .t{display:block;font-size:12px;text-transform:uppercase;letter-spacing:.14em;color:#FFC9B8;margin-bottom:8px;font-weight:600}
+.seg{display:flex;background:rgba(255,255,255,.08);border-radius:14px;padding:4px;gap:4px}
+.seg button{flex:1;border:0;background:transparent;color:#fff;padding:9px 8px;border-radius:10px;font-weight:600;font-size:14px;cursor:pointer}
+.seg button.active{background:#fff;color:var(--brick-d)}
+input[type=range]{width:100%;accent-color:#FFC9B8;height:28px}
+.km{font-family:var(--h);font-weight:800;font-size:28px;line-height:1}
+.km small{font-family:var(--b);font-weight:400;font-size:13px;color:#f4d9d1;display:block;margin-top:4px}
+.sim-stage{display:grid;grid-template-columns:1fr 1.25fr;gap:28px;align-items:start;margin-top:16px}
+.sim-art{width:100%;height:auto;border-radius:18px}
+.out{display:flex;flex-direction:column;gap:10px}
+.orow{background:rgba(255,255,255,.06);border-radius:14px;padding:11px 14px;cursor:pointer;border:1px solid rgba(255,255,255,.08);color:#fff;text-align:left;width:100%;font-size:inherit}
+.orow:hover{background:rgba(255,255,255,.12)}
+.orow .top{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.orow .nm{font-weight:700}
+.orow .nm small{font-weight:400;color:#f4d9d1;font-size:12px;margin-left:6px}
+.orow .n{font-family:var(--h);font-weight:800;font-size:24px}
+.bars{position:relative;height:10px;border-radius:5px;background:rgba(255,255,255,.12);margin-top:7px;overflow:hidden}
+.bars .d{position:absolute;inset:0;background:#C8644A;border-radius:5px}
+.bars .b{position:absolute;inset:0 auto 0 0;background:#FFE3D9;border-radius:5px;transition:width .5s}
+.orow .meta{display:flex;justify-content:space-between;font-size:12.5px;color:#f4d9d1;margin-top:5px}
+.legend{display:flex;gap:14px;font-size:12.5px;color:#f4d9d1;margin-top:8px;flex-wrap:wrap}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.avoid{display:flex;align-items:center;gap:14px;padding:12px 14px;border-radius:14px;background:#fff;color:var(--brick-d);font-size:15px}
+.avoid .bubble{display:inline-grid;place-items:center;background:var(--brick);color:#fff;font-family:var(--h);font-weight:800;min-width:72px;height:64px;padding:0 14px;font-size:24px;border-radius:32px 32px 32px 8px;flex:none}
+.links{display:flex;gap:16px;flex-wrap:wrap;margin-top:14px}
+.links button{background:none;border:0;color:#FFC9B8;font-weight:600;font-size:14px;cursor:pointer;padding:0;text-decoration:underline;text-underline-offset:3px}
+
+footer{padding:22px 56px 28px;font-size:13px;color:#4a3732}
+footer b{color:var(--brick)}
+footer p{margin:0 0 4px}
+
+.modal{position:fixed;inset:0;background:rgba(43,27,23,.55);display:none;align-items:center;justify-content:center;z-index:100;padding:18px}
+.modal.open{display:flex;animation:fade .2s}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+.mbox{background:var(--paper);max-width:520px;width:100%;border-radius:22px;padding:26px 26px 20px;position:relative;max-height:88vh;overflow:auto;box-shadow:0 30px 60px rgba(0,0,0,.25)}
+.mbox .x{position:absolute;top:12px;right:12px;width:36px;height:36px;border-radius:50%;border:0;background:var(--blush);color:var(--brick);font-size:20px;cursor:pointer}
+.mbox .mk{font-family:var(--h);text-transform:uppercase;letter-spacing:.18em;font-size:12px;color:var(--brick-m);font-weight:600}
+.mbox h3{font-family:var(--h);font-weight:600;font-size:24px;line-height:1.12;margin:6px 40px 8px 0;color:var(--brick-d)}
+.mbox .mbig{font-family:var(--h);font-weight:800;font-size:52px;color:var(--brick);line-height:1;margin:2px 0 8px}
+.mbox p{margin:0 0 8px;color:#4a3732}
+.mbox .msrc{font-size:12.5px;color:var(--muted);border-top:1px solid #efdcd4;padding-top:10px;margin-top:10px}
+.mbox table{width:100%;border-collapse:collapse;font-size:14.5px;margin:4px 0}
+.mbox th,.mbox td{padding:6px 8px;border-bottom:1px solid #efdcd4;text-align:right}
+.mbox th:first-child,.mbox td:first-child{text-align:left}
+.mbox th{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--brick)}
+.mbars .r{display:grid;grid-template-columns:110px 1fr 44px;gap:8px;align-items:center;font-size:13px;margin:3px 0}
+.mbars .tr{height:10px;background:var(--blush);border-radius:5px;overflow:hidden}
+.mbars .tr i{display:block;height:100%;border-radius:5px}
+.mbars .grp{margin:8px 0 2px;font-weight:700;font-size:14px}
+
+@media (max-width:860px){
+  .hero,section.chapter,.sim,footer{padding-left:22px;padding-right:22px}
+  .toolbar{padding:10px 16px}
+  .sim-stage,.controls{grid-template-columns:1fr}
+  .nox-row{grid-template-columns:84px 1fr}
+  .nox-row .veh svg{width:76px}
+  .nox-row .veh{font-size:13px}
+  .cloud{width:30px;height:22px}
+  .nox-val{font-size:24px}
+  .strip-row{grid-template-columns:1fr auto;gap:8px 12px}
+  .strip-row .strip{grid-column:1/-1;grid-row:2}
+  .strip-row .pc{font-size:38px}
+}
+@media print{
+  @page{size:A4;margin:10mm}
+  body{background:#fff}
+  .toolbar,.hint,.no-print,.modal{display:none!important}
+  .sheet{box-shadow:none;max-width:none}
+  *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  section{break-inside:avoid}
+}
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="truck" viewBox="0 0 230 120">
+      <rect x="4" y="14" width="150" height="78" rx="4" fill="#fff" stroke="#A63D2A" stroke-width="3"/>
+      <g stroke="#E6B3A3" stroke-width="2.5"><line x1="24" y1="22" x2="24" y2="84"/><line x1="44" y1="22" x2="44" y2="84"/><line x1="64" y1="22" x2="64" y2="84"/><line x1="84" y1="22" x2="84" y2="84"/><line x1="104" y1="22" x2="104" y2="84"/><line x1="124" y1="22" x2="124" y2="84"/><line x1="144" y1="22" x2="144" y2="84"/></g>
+      <rect x="146" y="8" width="7" height="22" rx="2" fill="#5B4A46"/>
+      <path d="M158 34 h38 l26 28 v30 h-64z" fill="#A63D2A"/>
+      <path d="M166 40 h26 l18 20 h-44z" fill="#F8EAE4"/>
+      <rect x="158" y="76" width="66" height="6" fill="#6E2417"/>
+      <rect x="216" y="66" width="8" height="6" rx="2" fill="#FFE3A8"/>
+      <circle cx="40" cy="98" r="14" fill="#2B1B17"/><circle cx="40" cy="98" r="5" fill="#E6B3A3"/>
+      <circle cx="74" cy="98" r="14" fill="#2B1B17"/><circle cx="74" cy="98" r="5" fill="#E6B3A3"/>
+      <circle cx="194" cy="98" r="14" fill="#2B1B17"/><circle cx="194" cy="98" r="5" fill="#E6B3A3"/>
+    </symbol>
+    <symbol id="car" viewBox="0 0 150 80">
+      <path d="M10 52 q0-14 16-16 l18-20 q6-6 16-6 h34 q10 0 16 8 l14 18 q22 2 22 16 v10 h-136z" fill="#E6B3A3"/>
+      <path d="M50 18 h24 v18 h-38z M80 18 h14 q6 0 10 5 l10 13 h-34z" fill="#fff"/>
+      <circle cx="38" cy="64" r="11" fill="#2B1B17"/><circle cx="38" cy="64" r="4" fill="#fff"/>
+      <circle cx="116" cy="64" r="11" fill="#2B1B17"/><circle cx="116" cy="64" r="4" fill="#fff"/>
+    </symbol>
+    <symbol id="cloud" viewBox="0 0 70 50"><path d="M16 44 a12 12 0 0 1 -2-24 a16 16 0 0 1 30-6 a12 12 0 0 1 18 12 a9 9 0 0 1 -2 18z"/></symbol>
+    <symbol id="person" viewBox="0 0 40 90"><circle cx="20" cy="12" r="9"/><path d="M8 26 q12-6 24 0 l4 30 h-8 l-2 32 h-12 l-2-32 h-8z"/></symbol>
+  </defs>
+</svg>
+
+<div class="sheet">
+  <div class="toolbar">
+    <span class="brand">Prohealth.id · Infografis</span>
+    <button class="btn" onclick="window.print()" title="Pilih 'Save as PDF' di jendela cetak">Unduh PDF / Cetak</button>
+  </div>
+
+  <header class="hero">
+    <div class="kicker">Truk diesel &amp; kesehatan warga</div>
+    <h1>Sedikit di jalan,<br><b>pekat di udara</b></h1>
+    <p class="lede">Jumlah truk sedikit, emisinya besar. Warga di jalur logistik yang menanggung dampaknya.</p>
+    <span class="hint no-print" style="margin-top:10px">Klik angka atau ilustrasi untuk detail</span>
+
+    <svg class="hero-art" viewBox="0 40 1200 480" role="img" aria-label="Ilustrasi truk diesel di jalan kota mengeluarkan asap ke arah permukiman">
+      <rect y="40" width="1200" height="480" fill="#FFFCFA"/>
+      <circle cx="1010" cy="110" r="70" fill="#F8EAE4"/>
+      <g fill="#F3D9CF">
+        <rect x="40" y="170" width="90" height="200"/><rect x="140" y="120" width="70" height="250"/><rect x="220" y="190" width="110" height="180"/>
+        <rect x="760" y="150" width="80" height="220"/><rect x="850" y="200" width="120" height="170"/><rect x="980" y="140" width="70" height="230"/><rect x="1060" y="210" width="110" height="160"/>
+      </g>
+      <g fill="#E6B3A3"><rect x="350" y="230" width="60" height="140"/><rect x="420" y="250" width="40" height="120"/><path d="M480 370 v-90 l40-30 l40 30 v90z"/><path d="M580 370 v-70 l34-26 l34 26 v70z"/></g>
+      <g fill="#fff" opacity=".8"><rect x="155" y="140" width="12" height="16"/><rect x="180" y="140" width="12" height="16"/><rect x="155" y="170" width="12" height="16"/><rect x="775" y="170" width="12" height="16"/><rect x="805" y="170" width="12" height="16"/><rect x="995" y="165" width="12" height="16"/><rect x="508" y="300" width="22" height="22"/></g>
+      <g class="clickable" data-pop="nox" tabindex="0" role="button" aria-label="Detail emisi NOx">
+        <g fill="#5B4A46" opacity=".55"><use href="#cloud" x="250" y="150" width="140" height="100"/><use href="#cloud" x="340" y="90" width="180" height="128"/><use href="#cloud" x="480" y="60" width="150" height="108"/></g>
+        <g fill="#7A6560" opacity=".45"><use href="#cloud" x="300" y="220" width="110" height="80"/><use href="#cloud" x="590" y="120" width="120" height="86"/></g>
+      </g>
+      <path d="M0 400 Q600 360 1200 410 L1200 520 L0 520z" fill="#A63D2A"/>
+      <path d="M0 455 Q600 420 1200 465" stroke="#fff" stroke-width="5" stroke-dasharray="34 26" fill="none"/>
+      <g class="clickable" data-pop="health" tabindex="0" role="button" aria-label="Detail dampak kesehatan">
+        <g fill="#6E2417"><use href="#person" x="900" y="300" width="40" height="90"/></g>
+        <g fill="#C8644A"><use href="#person" x="944" y="330" width="28" height="62"/></g>
+        <path d="M908 314 h26" stroke="#fff" stroke-width="6" stroke-linecap="round"/>
+        <g fill="#A63D2A"><use href="#person" x="1010" y="305" width="38" height="86"/></g>
+        <rect x="1024" y="318" width="12" height="6" rx="2" fill="#fff"/>
+      </g>
+      <g class="clickable" data-pop="share" tabindex="0" role="button" aria-label="Detail porsi truk">
+        <use href="#truck" x="430" y="300" width="380" height="198"/>
+        <g fill="#2B1B17" opacity=".75"><use href="#cloud" x="470" y="258" width="60" height="44"/><use href="#cloud" x="440" y="216" width="80" height="58"/><use href="#cloud" x="400" y="170" width="100" height="72"/></g>
+      </g>
+      <use href="#car" x="120" y="400" width="140" height="75" opacity=".9"/>
+      <use href="#truck" x="-40" y="360" width="190" height="100" opacity=".9"/>
+    </svg>
+  </header>
+
+  <!-- 1 -->
+  <section class="chapter" id="bab1">
+    <div class="ch-num">1</div>
+    <h2><em>4%</em> kendaraan, <em>31%</em> emisi</h2>
+    <p class="sub">Porsi emisi truk sekitar 7,75 kali porsi jumlahnya di jalan.</p>
+    <div class="strip-row clickable" data-pop="share" role="button" tabindex="0">
+      <span class="lb">Populasi truk<small>dari total kendaraan nasional</small></span>
+      <div class="strip" data-n="4"></div>
+      <span class="pc">4%</span>
+    </div>
+    <div class="strip-row clickable" data-pop="emis" role="button" tabindex="0">
+      <span class="lb">Emisi truk<small>dari total emisi</small></span>
+      <div class="strip" data-n="31"></div>
+      <span class="pc">31%</span>
+    </div>
+    <div class="src">Sumber: <b>Prohealth.id</b> (Infografis: Dian/Prohealth.id)</div>
+  </section>
+
+  <!-- 2 -->
+  <section class="chapter" id="bab2" style="padding-top:8px">
+    <div class="ch-num">2</div>
+    <h2>NOx per km: truk diesel <em>9–14×</em> mobil pribadi</h2>
+    <div class="toggle no-print" role="group" aria-label="Pilih batas">
+      <button class="active" data-n="9">9×</button><button data-n="14">14×</button>
+    </div>
+    <div class="nox-row clickable" data-pop="nox" role="button" tabindex="0">
+      <div class="veh"><svg viewBox="0 0 150 80"><use href="#car"/></svg>Mobil pribadi</div>
+      <div class="clouds"><svg class="cloud" viewBox="0 0 70 50" fill="#C8644A"><use href="#cloud"/></svg><span class="nox-val">1×</span></div>
+    </div>
+    <div class="nox-row clickable" data-pop="nox" role="button" tabindex="0">
+      <div class="veh"><svg viewBox="0 0 230 120"><use href="#truck"/></svg>Truk diesel</div>
+      <div class="clouds" id="truckClouds"></div>
+    </div>
+    <div class="src">1 awan = NOx 1 mobil pribadi per km. Sumber: <b>Prohealth.id</b> (Infografis: Dian/Prohealth.id)</div>
+  </section>
+
+  <!-- 3 SIMULATOR -->
+  <section class="sim" id="simulator">
+    <div class="ch-num">3</div>
+    <h2>Simulator: <em>manfaat beralih ke B40</em></h2>
+    <p class="sub">Angka sumber dihitung per 10 juta km. Geser jarak untuk memproyeksikan.</p>
+
+    <div class="controls">
+      <div class="ctl"><span class="t">Kelas truk</span>
+        <div class="seg" id="sClass"><button class="active" data-v="mdv">10 ton</button><button data-v="hdv">26 ton</button></div>
+      </div>
+      <div class="ctl"><span class="t">Bahan bakar</span>
+        <div class="seg" id="sFuel"><button data-v="diesel">Diesel</button><button class="active" data-v="b40">B40</button></div>
+      </div>
+      <div class="ctl"><label class="t" for="sKm">Jarak tempuh armada</label>
+        <input type="range" id="sKm" min="10" max="1000" step="10" value="10">
+        <div class="km"><span id="kmVal"></span><small id="kmEarth"></small></div>
+      </div>
+    </div>
+
+    <div class="sim-stage">
+      <div>
+        <svg class="sim-art" viewBox="0 0 480 420" role="img" aria-label="Ilustrasi asap truk sesuai skenario">
+          <rect width="480" height="420" rx="18" fill="#86311F"/>
+          <g fill="#A63D2A"><rect x="30" y="130" width="70" height="170"/><rect x="110" y="90" width="56" height="210"/><rect x="320" y="110" width="64" height="190"/><rect x="394" y="150" width="60" height="150"/></g>
+          <path d="M0 300 Q240 270 480 310 V420 H0z" fill="#6E2417"/>
+          <path d="M0 360 Q240 330 480 370" stroke="#FFC9B8" stroke-width="3" stroke-dasharray="20 14" fill="none"/>
+          <use href="#truck" x="110" y="262" width="250" height="130"/>
+          <g id="simSmoke" fill="#2B1B17" style="transition:opacity .5s">
+            <use href="#cloud" x="120" y="222" width="70" height="50"/><use href="#cloud" x="90" y="160" width="100" height="72"/><use href="#cloud" x="140" y="90" width="130" height="94"/><use href="#cloud" x="240" y="40" width="150" height="108"/>
+          </g>
+          <g class="clickable" data-pop="health" tabindex="0" role="button" aria-label="Detail dampak kesehatan">
+            <g fill="#FFE3D9"><use href="#person" x="400" y="226" width="34" height="76"/></g>
+            <g fill="#FFC9B8"><use href="#person" x="436" y="252" width="24" height="52"/></g>
+          </g>
+          <text x="20" y="34" font-family="Jost,Arial" font-size="14" fill="#FFC9B8" font-weight="600" letter-spacing="2" id="simTag"></text>
+        </svg>
+        <div class="legend"><span><i style="background:#C8644A"></i>Tetap diesel</span><span><i style="background:#FFE3D9"></i>Skenario terpilih</span></div>
+      </div>
+      <div class="out" id="simOut"></div>
+    </div>
+
+    <div class="links no-print">
+      <button data-pop="redchart">Grafik sumber</button>
+      <button data-pop="method">Cara hitung</button>
+    </div>
+    <div class="src">Sumber: <b>IESR Model, 2026</b>. Proyeksi di luar 10 juta km = hitungan linear simulator.</div>
+  </section>
+
+  <footer>
+    <p><b>Sumber:</b> IESR Model, 2026 (dampak kesehatan &amp; pengurangan diesel → B40); Prohealth.id (populasi/emisi truk, NOx per km).</p>
+    <p>Infografis: Dian/Prohealth.id</p>
+  </footer>
+</div>
+
+<div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="mTitle">
+  <div class="mbox"><button class="x" aria-label="Tutup" onclick="closeModal()">×</button><div id="mBody"></div></div>
+</div>
+
+<script>
+/* DATA — sesuai sumber */
+const H = { // total kasus per 10 juta km, IESR Model 2026
+  mdv:{asma:50, copd:5, diare:20, gizi:3180, yoll:1520},
+  hdv:{asma:80, copd:10, diare:20, gizi:2860, yoll:1340}
+};
+const RED = { // % pengurangan vs baseline diesel, IESR Model 2026
+  baseline:{gizi:61, diare:65, yoll:42, copd:1.2, asma:1.2},
+  b40_26t:{gizi:65, diare:65, yoll:45, copd:1.2, asma:1.2},
+  b40_10t:{gizi:65, diare:65, yoll:45, copd:1.2, asma:1.2}
+};
+const IND = [
+  {k:'asma', nm:'Asma', pop:'h-asma'},
+  {k:'copd', nm:'PPOK berat', pop:'h-copd'},
+  {k:'diare', nm:'Diare', pop:'h-diare'},
+  {k:'gizi', nm:'Gizi buruk', pop:'h-gizi'},
+  {k:'yoll', nm:'Tahun hidup hilang', pop:'h-yoll'}
+];
+const fmt = v => v.toLocaleString('id-ID',{maximumFractionDigits: v<100?2:0});
+const pct = v => v.toLocaleString('id-ID')+'%';
+
+/* Bab 1 strips */
+document.querySelectorAll('.strip').forEach(s=>{
+  const n=+s.dataset.n; s.innerHTML = Array.from({length:100},(_,i)=>`<i class="${i<n?'on':''}"></i>`).join('');
+});
+
+/* Bab 2 clouds */
+const tc=document.getElementById('truckClouds');
+function drawClouds(n){
+  tc.innerHTML = Array.from({length:14},(_,i)=>{
+    const r=i>=9;
+    return `<svg class="cloud${i>=n?' hide':''}" viewBox="0 0 70 50">${r?'<use href="#cloud" fill="#F8EAE4" stroke="#A63D2A" stroke-width="2.5" stroke-dasharray="5 4"/>':'<use href="#cloud" fill="#A63D2A"/>'}</svg>`;
+  }).join('') + `<span class="nox-val">${n}×</span>`;
+}
+drawClouds(9);
+document.querySelectorAll('#bab2 .toggle button').forEach(b=>b.onclick=()=>{
+  document.querySelectorAll('#bab2 .toggle button').forEach(x=>x.classList.remove('active'));
+  b.classList.add('active'); drawClouds(+b.dataset.n);
+});
+
+/* Simulator */
+const S={cls:'mdv',fuel:'b40',km:10};
+function seg(id,key){
+  document.querySelectorAll(`#${id} button`).forEach(b=>b.onclick=()=>{
+    document.querySelectorAll(`#${id} button`).forEach(x=>x.classList.remove('active'));
+    b.classList.add('active'); S[key]=b.dataset.v; runSim();
+  });
+}
+seg('sClass','cls'); seg('sFuel','fuel');
+document.getElementById('sKm').oninput=e=>{S.km=+e.target.value; runSim();};
+
+function runSim(){
+  const f=S.km/10, base=H[S.cls], red=S.cls==='mdv'?RED.b40_10t:RED.b40_26t;
+  document.getElementById('kmVal').textContent=S.km.toLocaleString('id-ID')+' juta km';
+  document.getElementById('kmEarth').textContent='≈ '+Math.round(S.km*1e6/40075).toLocaleString('id-ID')+'× keliling Bumi'+(S.km===10?' · angka sumber':'');
+  document.getElementById('simTag').textContent=`${S.fuel==='b40'?'B40':'DIESEL'} · ${S.cls==='mdv'?'10 TON':'26 TON'}`;
+  document.getElementById('simSmoke').style.opacity=S.fuel==='b40'?.35:.9;
+  let av=0, yAv=0;
+  const html=IND.map(i=>{
+    const dz=base[i.k]*f, r=S.fuel==='b40'?red[i.k]:0, sc=dz*(1-r/100);
+    if(i.k==='yoll') yAv=dz-sc; else av+=dz-sc;
+    return `<button class="orow" data-pop="${i.pop}">
+      <div class="top"><span class="nm">${i.nm}${r?`<small>−${pct(r)}</small>`:''}</span><span class="n">${fmt(sc)}</span></div>
+      <div class="bars"><span class="d"></span><span class="b" style="width:${(sc/dz*100).toFixed(1)}%"></span></div>
+      <div class="meta"><span>Diesel: ${fmt(dz)}</span><span>${r?'Dicegah: '+fmt(dz-sc):''}</span></div></button>`;
+  }).join('');
+  const sum = S.fuel==='b40'
+    ? `<div class="avoid"><span class="bubble">${fmt(Math.round(av))}</span><span><strong>kasus dicegah</strong> + <strong>${fmt(Math.round(yAv))} tahun hidup</strong> terselamatkan dengan B40.</span></div>`
+    : `<div class="avoid"><span class="bubble">0</span><span>Pilih <strong>B40</strong> untuk melihat kasus yang bisa dicegah.</span></div>`;
+  const out=document.getElementById('simOut'); out.innerHTML=html+sum; bindPops(out);
+}
+runSim();
+
+/* Pop-up */
+const SP='Sumber: Prohealth.id (Infografis: Dian/Prohealth.id).';
+const SI='Sumber: IESR Model, 2026. Total kasus per 10 juta km kendaraan.';
+function hPop(k,nm,unit,desc){
+  return {mk:'Dampak kesehatan',t:nm,html:`${desc?`<p>${desc}</p>`:''}
+    <table><tr><th>Per 10 juta km</th><th>10 ton (MDV)</th><th>26 ton (HDV)</th></tr>
+    <tr><td>Diesel</td><td>${fmt(H.mdv[k])} ${unit}</td><td>${fmt(H.hdv[k])} ${unit}</td></tr>
+    <tr><td>Pengurangan B40</td><td>${pct(RED.b40_10t[k])}</td><td>${pct(RED.b40_26t[k])}</td></tr></table>`,src:SI};
+}
+const POP={
+  share:{mk:'Porsi kendaraan',t:'Truk = 4% kendaraan nasional',big:'4%',html:'<p>Tapi menyumbang <strong>31%</strong> emisi, sekitar 7,75 kali porsi jumlahnya (31 ÷ 4, hitungan infografis).</p>',src:SP},
+  emis:{mk:'Porsi emisi',t:'Truk menyumbang 31% emisi',big:'31%',html:'<p>Hampir sepertiga emisi, dari hanya 4% total kendaraan.</p>',src:SP},
+  nox:{mk:'Emisi NOx',t:'Per km, truk diesel 9–14× mobil pribadi',big:'9–14×',html:'<p>NOx (nitrogen oksida) adalah gas pencemar dari pembakaran mesin.</p>',src:SP},
+  health:{mk:'Dampak kesehatan',t:'Lima dampak yang dihitung',html:'<p>Asma, PPOK berat, diare, gizi buruk, dan tahun hidup hilang (YOLL), per 10 juta km truk diesel. Klik tiap baris di simulator untuk angkanya.</p>',src:SI},
+  'h-asma':hPop('asma','Asma','kasus',''),
+  'h-copd':hPop('copd','PPOK berat (COPD berat)','kasus','Penyakit paru obstruktif kronis tingkat berat.'),
+  'h-diare':hPop('diare','Diare','kasus',''),
+  'h-gizi':hPop('gizi','Gizi buruk','kasus','Indikator dengan angka tertinggi dalam model.'),
+  'h-yoll':hPop('yoll','Tahun hidup hilang (YOLL)','tahun','<i>Years of Life Lost</i>: tahun hidup yang hilang akibat kematian dini.'),
+  method:{mk:'Cara hitung',t:'Rumus simulator',html:'<p>Diesel = angka per 10 juta km × (jarak ÷ 10 juta km).</p><p>B40 = diesel × (1 − % pengurangan), memakai seri B40 GVW 10t atau 26t.</p><p>Skala linear adalah asumsi simulator; hasil bersifat ilustratif. 10 juta km ≈ 250× keliling Bumi (40.075 km).</p>',src:SI},
+  redchart:{mk:'Grafik sumber',t:'Pengurangan dampak: diesel → B40',html:(()=>{
+    const C={baseline:['Baseline Diesel','#C8644A'],b40_26t:['B40 GVW 26t','#6E2417'],b40_10t:['B40 GVW 10t','#E6B3A3']};
+    const o=[['gizi','Gizi buruk'],['diare','Diare'],['yoll','Tahun hidup hilang'],['copd','PPOK berat'],['asma','Asma']];
+    return '<div class="mbars">'+o.map(([k,n])=>`<div class="grp">${n}</div>`+Object.keys(C).map(s=>`<div class="r"><span>${C[s][0]}</span><span class="tr"><i style="width:${RED[s][k]/80*100}%;background:${C[s][1]}"></i></span><span>${pct(RED[s][k])}</span></div>`).join('')).join('')+'</div><p style="margin-top:8px;font-size:13px">Persentase = pengurangan dibanding baseline diesel (sesuai catatan grafik sumber).</p>';
+  })(),src:'Sumber: IESR Model, 2026.'}
+};
+const modal=document.getElementById('modal'),mBody=document.getElementById('mBody');let last=null;
+function openPop(k){const p=POP[k];if(!p)return;last=document.activeElement;
+  mBody.innerHTML=`<div class="mk">${p.mk}</div><h3 id="mTitle">${p.t}</h3>${p.big?`<div class="mbig">${p.big}</div>`:''}${p.html}<div class="msrc">${p.src}</div>`;
+  modal.classList.add('open');modal.querySelector('.x').focus();}
+function closeModal(){modal.classList.remove('open');if(last)last.focus();}
+modal.onclick=e=>{if(e.target===modal)closeModal();};
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeModal();});
+function bindPops(root){root.querySelectorAll('[data-pop]').forEach(el=>{if(el._b)return;el._b=true;el.classList.add('clickable');
+  el.addEventListener('click',ev=>{ev.stopPropagation();openPop(el.dataset.pop);});
+  el.addEventListener('keydown',ev=>{if(ev.key==='Enter'||ev.key===' '){ev.preventDefault();openPop(el.dataset.pop);}});});}
+bindPops(document);
+</script>
+</body>
+</html>
