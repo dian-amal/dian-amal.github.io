@@ -1,0 +1,1267 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Panas Bumi di Kawasan Konservasi</title>
+<meta name="claude:search" content="Peta 3D interaktif 64 lokasi panas bumi Indonesia yang bertumpang tindih dengan kawasan konservasi. Daratan Indonesia bervolume dan bisa diputar serta dimiringkan; penanda berbeda untuk WKP, WPSPE, dan titik potensi. Klik titik untuk profil (status, potensi, pengembang dari ESDM) serta ekosistem dan satwa kawasan. Palet hijau tua ala Mongabay.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700&family=Newsreader:opsz,wght@6..72,600;6..72,700&display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.css">
+<style>
+/* VOICE: investigatif, tenang, padat data — gaya editorial Mongabay
+   IDEA: diorama Nusantara; daratan bervolume, pin bertiang menancap di titik panas bumi
+   PICTURE: peta 3D Indonesia memenuhi layar, miring, bisa diputar
+   COLOUR and TYPE: hijau tua Mongabay #092F29, hijau #006A54, mint #BFECB1, kuning #F6E779, teal #07F5C5; Newsreader + Public Sans
+   LAYOUT: panel kiri (judul, cari, filter, daftar), peta penuh, panel profil kanan; di ponsel peta + laci + lembar bawah */
+:root{color-scheme:dark;--bg:#061f1b;--deep:#092f29;--panel:#0b2a25ee;--panel-solid:#0b2a25;--line:#1d4a41;--ink:#eef0f0;--mute:#92a3a0;--sage:#738b87;
+ --green:#006a54;--mint:#bfecb1;--yellow:#f6e779;--teal:#07f5c5}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font:15px/1.55 "Public Sans",system-ui,sans-serif;overflow:hidden}
+h1,h2,h3{margin:0;text-wrap:balance}
+h1,h2{font-family:Newsreader,Georgia,serif;font-weight:700;line-height:1.05}
+button,input,select{font:inherit;color:inherit}
+a{color:var(--mint)}
+:focus-visible{outline:2px solid var(--teal);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+#map{position:fixed;inset:0;background:radial-gradient(ellipse at 60% 40%,#0b3a33 0%,#061f1b 70%)}
+.side{position:fixed;left:20px;top:20px;bottom:20px;width:360px;z-index:5;background:var(--panel);backdrop-filter:blur(8px);border:1px solid var(--line);border-radius:18px;display:flex;flex-direction:column;overflow:hidden}
+.hd{padding:22px 22px 16px;border-bottom:1px solid var(--line)}
+.eyebrow{font-size:12.5px;font-weight:600;color:var(--mint);margin-bottom:8px}
+.hd h1{font-size:34px}
+.hd h1 em{font-style:normal;color:var(--mint)}
+.hd p{margin:10px 0 0;color:var(--mute);font-size:14px}
+.ctrl{padding:14px 18px 10px;display:grid;gap:10px;border-bottom:1px solid var(--line)}
+.search{width:100%;padding:11px 14px;border:1px solid var(--line);border-radius:12px;background:#071f1b;font-size:16px;min-height:44px}
+.search::placeholder{color:var(--sage)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.tchip{display:inline-flex;align-items:center;gap:7px;border:1px solid var(--line);background:#071f1b;border-radius:99px;padding:6px 12px;font-size:13px;font-weight:600;cursor:pointer;min-height:36px}
+.tchip[aria-pressed=false]{opacity:.45}
+.tchip b{font-weight:500;color:var(--mute)}
+.sh{width:12px;height:12px;flex:none;display:inline-block}
+.sh.wkp{border-radius:50%;background:var(--yellow)}
+.sh.wpspe{background:var(--teal);transform:rotate(45deg) scale(.85);border-radius:2px}
+.sh.pot{background:var(--mint);border-radius:3px}
+.sel2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.sel2 select{width:100%;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:#071f1b;min-height:40px;font-size:13.5px}
+.count{font-size:12.5px;color:var(--mute);display:flex;justify-content:space-between}
+.count button{background:none;border:0;color:var(--mint);cursor:pointer;text-decoration:underline;padding:0}
+.list{overflow:auto;flex:1;padding:4px 10px 12px;scrollbar-width:thin;scrollbar-color:var(--line) transparent}
+.grp{display:flex;justify-content:space-between;font-size:12px;font-weight:700;color:var(--mint);padding:12px 8px 6px;position:sticky;top:0;background:var(--panel-solid)}
+.item{display:grid;grid-template-columns:34px 1fr;gap:10px;width:100%;text-align:left;background:none;border:0;border-radius:12px;padding:9px 8px;cursor:pointer}
+.item:hover,.item.on{background:#113a33}
+.ico{width:28px;height:28px;display:grid;place-items:center;font-size:11px;font-weight:700;color:var(--deep);margin-top:2px}
+.ico.wkp{border-radius:50%;background:var(--yellow)}
+.ico.wpspe{background:var(--teal);transform:rotate(45deg) scale(.86);border-radius:4px}.ico.wpspe span{transform:rotate(-45deg)}
+.ico.pot{background:var(--mint);border-radius:7px}
+.item .t{font-weight:600;font-size:14.5px;line-height:1.3;display:block}
+.item .m{font-size:12.5px;color:var(--mute);display:block}
+.ft{padding:12px 18px;border-top:1px solid var(--line);font-size:12.5px;color:var(--mute);display:flex;justify-content:space-between;gap:10px;align-items:center}
+.ft button{background:none;border:0;color:var(--mint);text-decoration:underline;cursor:pointer;padding:0;font-size:13px;flex:none}
+.empty{padding:22px 10px;color:var(--mute);text-align:center}
+</style>
+
+<div id="map" aria-label="Peta 3D"></div>
+
+<aside class="side" id="side" aria-label="Daftar dan filter">
+  <div class="hd">
+    <div class="eyebrow">Peta interaktif · <span id="nTot">64</span> lokasi</div>
+    <h1>Panas bumi di <em>kawasan konservasi</em></h1>
+    <p>Titik panas bumi yang berada di dalam atau bersinggungan dengan kawasan konservasi di Indonesia.</p>
+  </div>
+  <div class="ctrl">
+    <input class="search" id="q" type="search" placeholder="Cari nama, kawasan, atau provinsi" aria-label="Cari">
+    <div class="chips" id="typeChips"></div>
+    <div class="sel2">
+      <select id="fProv" aria-label="Provinsi"></select>
+      <select id="fStat" aria-label="Status"></select>
+    </div>
+    <div class="count"><span id="count"></span><button id="reset" type="button">Atur ulang</button></div>
+  </div>
+  <div class="list" id="list"></div>
+  <div class="ft"><span>Sumber: GT Kawasan Hutan, olahan Database JATAM; Lintas EBTKE ESDM</span><button id="aboutBtn" type="button">Catatan data</button></div>
+</aside>
+
+<style>
+.tools{position:fixed;right:20px;top:20px;z-index:6;display:grid;gap:8px}
+.tool{width:46px;height:46px;border-radius:14px;border:1px solid var(--line);background:var(--panel);backdrop-filter:blur(8px);display:grid;place-items:center;cursor:pointer;color:var(--ink)}
+.tool:hover{background:#113a33}
+.tool[aria-pressed=true]{border-color:var(--mint);color:var(--mint)}
+.tool svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.gap{height:6px}
+.legend{position:fixed;left:400px;bottom:20px;z-index:4;background:var(--panel);backdrop-filter:blur(8px);border:1px solid var(--line);border-radius:16px;padding:12px 16px;width:300px;font-size:13px}
+.legend summary{font-weight:700;font-size:12.5px;color:var(--mint);cursor:pointer;list-style:none;display:flex;justify-content:space-between}
+.legend summary::after{content:"▾";color:var(--mute)}
+.legend[open] summary::after{content:"▴"}
+.lg{display:grid;grid-template-columns:30px 1fr;gap:10px;align-items:center;margin-top:10px}
+.lg small{display:block;color:var(--mute);font-size:12px;line-height:1.35}
+.lg .ico{margin:0;width:24px;height:24px;font-size:10px}
+.lg .cl{width:26px;height:26px;border-radius:50%;border:2px solid var(--mint);display:grid;place-items:center;font-size:10px;font-weight:700}
+.lg .wd{width:22px;height:14px;border-radius:3px;background:#bfecb155;border:1px solid var(--mint)}
+.hint{position:fixed;right:20px;bottom:22px;z-index:3;font-size:12.5px;color:var(--sage);text-align:right;max-width:420px}
+/* pin */
+.pin{width:34px;height:64px;cursor:pointer;display:flex;flex-direction:column;align-items:center}
+.pin .hdx{width:30px;height:30px;display:grid;place-items:center;font:700 11px "Public Sans",sans-serif;color:var(--deep);box-shadow:0 0 0 2px #092f29,0 4px 14px #0009;transition:transform .15s}
+.pin.wkp .hdx{border-radius:50%;background:var(--yellow)}
+.pin.wpspe .hdx{background:var(--teal);transform:rotate(45deg) scale(.86);border-radius:5px}.pin.wpspe .hdx span{transform:rotate(-45deg)}
+.pin.pot .hdx{background:var(--mint);border-radius:8px}
+.pin .stem{width:2px;flex:1;background:linear-gradient(#eef0f0,#eef0f055)}
+.pin .ft2{width:10px;height:5px;border-radius:50%;background:#eef0f0;box-shadow:0 0 8px #bfecb1}
+.pin:hover .hdx{transform:scale(1.12)}.pin.wpspe:hover .hdx{transform:rotate(45deg) scale(1)}
+.pin.on .hdx{box-shadow:0 0 0 3px #fff,0 0 22px var(--mint)}
+.pin.dim{opacity:.25}
+.clu{width:40px;height:40px;border-radius:50%;border:2px solid var(--mint);background:#092f29e6;display:grid;place-items:center;font:700 13px "Public Sans",sans-serif;color:var(--mint);cursor:pointer;box-shadow:0 4px 14px #0008}
+.clu:hover{background:#113a33}
+.maplibregl-ctrl-attrib{background:#061f1bcc!important;color:var(--sage)!important;font-size:11px}
+.maplibregl-ctrl-attrib a{color:var(--mute)!important}
+.maplibregl-ctrl-bottom-right{right:auto!important;left:50%!important;transform:translateX(-50%)}
+</style>
+
+<nav class="tools" aria-label="Kontrol peta">
+  <button class="tool" id="zin" type="button" aria-label="Perbesar"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
+  <button class="tool" id="zout" type="button" aria-label="Perkecil"><svg viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button>
+  <div class="gap"></div>
+  <button class="tool" id="rotL" type="button" aria-label="Putar ke kiri"><svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 2.4-5.7M4 4v4h4"/></svg></button>
+  <button class="tool" id="rotR" type="button" aria-label="Putar ke kanan"><svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.4-5.7M20 4v4h-4"/></svg></button>
+  <button class="tool" id="tilt" type="button" aria-pressed="true" aria-label="Tampilan 3D"><svg viewBox="0 0 24 24"><path d="M12 3 3 8l9 5 9-5-9-5ZM3 13l9 5 9-5"/></svg></button>
+  <button class="tool" id="wdpaT" type="button" aria-pressed="true" aria-label="Lapisan kawasan konservasi"><svg viewBox="0 0 24 24"><path d="M12 3c-4 4-6 7-6 10a6 6 0 0 0 12 0c0-3-2-6-6-10ZM12 21v-7"/></svg></button>
+  <div class="gap"></div>
+  <button class="tool" id="home" type="button" aria-label="Kembali ke seluruh Indonesia"><svg viewBox="0 0 24 24"><path d="M3 11 12 4l9 7M6 10v10h12V10"/></svg></button>
+  <button class="tool" id="info" type="button" aria-label="Catatan data"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg></button>
+</nav>
+
+<details class="legend" id="legend">
+  <summary>Legenda</summary>
+  <div class="lg"><span class="ico wkp">1</span><span>WKP<small>Wilayah Kerja Panas Bumi</small></span></div>
+  <div class="lg"><span class="ico wpspe"><span>2</span></span><span>WPSPE<small>Wilayah Penugasan Survei Pendahuluan dan Eksplorasi</small></span></div>
+  <div class="lg"><span class="ico pot">3</span><span>Titik potensi<small>Potensi atau titik potensi panas bumi</small></span></div>
+  <div class="lg"><span class="cl">5</span><span>Gugus titik<small>Klik untuk memperbesar</small></span></div>
+  <div class="lg"><span class="wd"></span><span>Kawasan konservasi<small>Batas kawasan dari WDPA</small></span></div>
+</details>
+<div class="hint" id="hint">Seret untuk menggeser · Klik kanan atau Ctrl + seret untuk memutar dan memiringkan · Gulir untuk zoom</div>
+
+<style>
+.panel{position:fixed;top:20px;right:80px;bottom:20px;width:min(440px,calc(100% - 40px));z-index:8;background:var(--panel-solid);border:1px solid var(--line);border-radius:18px;display:flex;flex-direction:column;transform:translateX(120%);transition:transform .28s ease;box-shadow:-16px 0 40px #0007}
+.panel.open{transform:none}
+.ph{padding:20px 22px 14px;border-bottom:1px solid var(--line);position:relative}
+.ph .no{font-size:12.5px;font-weight:700;color:var(--mint);display:flex;align-items:center;gap:8px}
+.ph h2{font-size:28px;margin:8px 44px 6px 0}
+.ph .meta{font-size:13.5px;color:var(--mute)}
+.x{position:absolute;top:14px;right:14px;width:40px;height:40px;border-radius:50%;border:1px solid var(--line);background:#071f1b;cursor:pointer;font-size:20px;line-height:1}
+.badges{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.badge{font-size:12px;font-weight:600;padding:3px 10px;border-radius:99px;background:#113a33;color:var(--ink)}
+.badge.st{background:var(--green);color:#fff}
+.tabs{display:flex;gap:4px;padding:0 14px;border-bottom:1px solid var(--line)}
+.tab{background:none;border:0;border-bottom:3px solid transparent;padding:12px 10px;font-size:14px;font-weight:600;color:var(--mute);cursor:pointer;min-height:46px}
+.tab[aria-selected=true]{color:var(--ink);border-color:var(--mint)}
+.pb{overflow:auto;flex:1;padding:16px 22px 28px;scrollbar-width:thin;scrollbar-color:var(--line) transparent}
+.pb h3{font:700 14.5px "Public Sans",sans-serif;color:var(--mint);margin:20px 0 8px}
+.pb h3:first-child{margin-top:2px}
+dl.kv{display:grid;grid-template-columns:8.5em 1fr;gap:7px 14px;margin:0;font-size:14px}
+dl.kv dt{color:var(--mute);font-size:12.5px;padding-top:1px}
+dl.kv dd{margin:0}
+.tag{display:inline-block;font-size:11.5px;font-weight:600;color:var(--deep);background:var(--mint);border-radius:99px;padding:1px 8px;margin:2px 4px 0 0}
+.pot-t{width:100%;border-collapse:collapse;font-size:13px;margin-top:4px}
+.pot-t th,.pot-t td{padding:6px 6px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+.pot-t th:first-child,.pot-t td:first-child{text-align:left;white-space:normal}
+.pot-t thead th{color:var(--mute);font-weight:600;font-size:11.5px}
+.pot-t tfoot td{font-weight:700;color:var(--mint);border:0}
+.scroll{overflow-x:auto}
+.big{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:4px 0 6px}
+.big div{background:#071f1b;border:1px solid var(--line);border-radius:12px;padding:10px}
+.big b{display:block;font:700 22px/1.1 Newsreader,Georgia,serif;color:var(--yellow)}
+.big span{font-size:11.5px;color:var(--mute)}
+ul.ev{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+ul.ev li{font-size:14px;padding-left:12px;border-left:2px solid var(--line)}
+.lab{display:inline-block;font-size:10.5px;font-weight:700;padding:1px 7px;border-radius:99px;margin-right:6px;vertical-align:1px;white-space:nowrap;color:var(--deep)}
+.l-fakta{background:var(--mint)}.l-penelitian{background:#9fd6ff}.l-warga{background:#ffc98a}.l-dugaan{background:#e8d38a}.l-klaim{background:#d5c2ff}.l-pemerintah{background:#c9d2d0}
+.when{font-size:12px;color:var(--mute);font-weight:600;margin-right:4px}
+.cite{background:none;border:0;padding:0 1px;color:var(--teal);font-weight:700;font-size:11px;cursor:pointer;vertical-align:super}
+.note{font-size:13px;color:var(--mute);margin:6px 0 0}
+.srcs{margin-top:22px;border-top:1px solid var(--line);padding-top:10px}
+.srcs summary{cursor:pointer;font-weight:700;font-size:13.5px;color:var(--mint)}
+.srcs ol{padding-left:22px;font-size:13px;display:grid;gap:6px}
+.srcs li.hl{background:#1d4a41;border-radius:6px}
+.srcs .y{color:var(--mute)}
+.wd-l{font-size:13.5px;margin:0;padding-left:18px}
+</style>
+
+<aside class="panel" id="panel" aria-label="Profil lokasi" aria-hidden="true">
+  <div class="ph" id="ph"></div>
+  <div class="tabs" role="tablist" id="tabs">
+    <button class="tab" role="tab" type="button" data-k="A" aria-selected="true">Profil</button>
+    <button class="tab" role="tab" type="button" data-k="E" aria-selected="false">Ekosistem &amp; kehati</button>
+  </div>
+  <div class="pb" id="pb"></div>
+</aside>
+
+<style>
+.modal{position:fixed;inset:0;background:#000a;z-index:20;display:none;place-items:center;padding:16px}
+.modal.open{display:grid}
+.mbox{background:var(--panel-solid);border:1px solid var(--line);max-width:680px;width:100%;max-height:88vh;overflow:auto;border-radius:18px;padding:24px 26px;position:relative}
+.mbox h2{font-size:28px;margin-bottom:10px;padding-right:44px}
+.mbox h3{font:700 14.5px "Public Sans",sans-serif;color:var(--mint);margin:18px 0 6px}
+.mbox p,.mbox li{font-size:14.5px;color:#d9e0df}
+.labs{display:flex;flex-wrap:wrap;gap:6px}
+.listbtn{display:none}
+@media(max-width:900px){
+ .side{left:0;top:0;bottom:0;width:min(380px,92%);border-radius:0 18px 18px 0;transform:translateX(-105%);transition:transform .25s;z-index:12}
+ .side.open{transform:none}
+ .legend{left:12px;bottom:12px;width:auto;max-width:calc(100% - 90px)}
+ .legend:not([open]){width:auto}
+ .hint{display:none}
+ .tools{right:12px;top:12px}
+ .tool{width:42px;height:42px}
+ .listbtn{display:flex;position:fixed;left:12px;top:12px;z-index:6;align-items:center;gap:8px;padding:0 14px;height:42px;border-radius:14px;border:1px solid var(--line);background:var(--panel);color:var(--ink);font-weight:600;cursor:pointer}
+ .panel{top:auto;right:0;left:0;bottom:0;width:100%;height:74%;border-radius:18px 18px 0 0;transform:translateY(105%)}
+ .panel.open{transform:none}
+ dl.kv{grid-template-columns:1fr}
+ dl.kv dt{margin-top:4px}
+}
+</style>
+
+<button class="listbtn" id="listBtn" type="button" aria-controls="side">☰ Daftar &amp; filter</button>
+
+<div class="modal" id="about" role="dialog" aria-modal="true" aria-labelledby="aboutTitle">
+ <div class="mbox">
+  <button class="x" type="button" data-close aria-label="Tutup">×</button>
+  <h2 id="aboutTitle">Catatan data</h2>
+  <h3>Sumber</h3>
+  <ul>
+   <li><b>Daftar lokasi &amp; kawasan:</b> Sebaran Panas Bumi di Kawasan Konservasi (GT Kawasan Hutan), olahan Database JATAM.</li>
+   <li><b>Wilayah, area, potensi, status &amp; pengembang:</b> Daftar WKP &amp; WPSPE, Lintas EBTKE Kementerian ESDM (data Badan Geologi, Desember 2020).</li>
+   <li><b>Batas kawasan konservasi:</b> World Database on Protected Areas (UNEP-WCMC &amp; IUCN, Protected Planet).</li>
+   <li><b>Ekosistem &amp; kehati:</b> sumber dicantumkan pada tiap lokasi.</li>
+  </ul>
+  <h3>Istilah potensi (ESDM)</h3>
+  <p>Sumber daya terdiri atas spekulatif dan hipotesis. Cadangan terdiri atas mungkin, terduga, dan terbukti. Semua dalam megawatt (MW).</p>
+  <h3>Label bukti</h3>
+  <div class="labs" id="aboutLabs"></div>
+  <h3>Menambah lokasi</h3>
+  <p>Data ada di objek <code>BASE</code>, <code>LOC</code>, <code>ESDM</code>, <code>ESDM_MAP</code>, <code>KEHATI</code>, dan <code>SOURCES</code> di bagian bawah file.</p>
+ </div>
+</div>
+
+<script crossorigin="anonymous" src="https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
+<script crossorigin="anonymous" src="https://cdn.jsdelivr.net/npm/topojson-client@3.1.0/dist/topojson-client.min.js"></script>
+<script>
+const LABELS={
+ fakta:["Fakta terverifikasi","Tercatat dalam dokumen resmi atau dikonfirmasi lebih dari satu sumber"],
+ penelitian:["Temuan penelitian","Berasal dari jurnal, tesis, atau kajian akademik"],
+ warga:["Laporan masyarakat","Kesaksian atau keluhan warga/organisasi masyarakat yang dikutip media atau laporan OMS; belum diverifikasi independen"],
+ dugaan:["Dugaan dampak","Dampak yang dikhawatirkan atau diduga; hubungan sebab-akibat belum terbukti"],
+ klaim:["Klaim perusahaan","Pernyataan atau materi dari pengembang"],
+ pemerintah:["Pernyataan pemerintah","Pernyataan pejabat/instansi; bukan hasil verifikasi independen"],
+ media:["Liputan media","Peristiwa yang dilaporkan media; satu sumber"]
+};
+const NA="Belum ditemukan informasi yang dapat diverifikasi.";
+
+
+const SOURCES={
+ mgb2024a:["Pertahankan Tanah Adat, Masyarakat Poco Leok Tidak Lelah Lawan Proyek Geothermal","Mongabay Indonesia","9 Okt 2024","https://mongabay.co.id/2024/10/09/pertahankan-tanah-adat-masyarakat-poco-leok-tidak-lelah-lawan-proyek-geothermal/"],
+ inv2025:["PLTP Ulumbu 5-6 Bakal Tambah Kapasitas Listrik 40 MW","Investortrust (mengutip Antara)","Jun 2025","https://investortrust.id/business/69999/pltp-ulumbu-5-6-bakal-tambah-kapasitas-listrik-40-mw-energi-bersih-di-flores"],
+ mgb2025ptun:["Buntut Panas Bumi, Warga Poco Leok Gugat Bupati Manggarai ke PTUN","Mongabay Indonesia","22 Sep 2025","https://mongabay.co.id/2025/09/22/buntut-panas-bumi-warga-poco-leok-gugat-bupati-manggarai-ke-ptun/"],
+ mgb2024b:["Soroti Kekerasan di Proyek Panas Bumi di Poco Leok","Mongabay Indonesia","10 Okt 2024","https://mongabay.co.id/2024/10/10/soroti-kekerasan-di-proyek-panas-bumi-di-poco-leok-koalisi-lindungi-masyarakat/"],
+ mgb2023a:["Was-was Panas Bumi Rusak Ruang Hidup Warga Poco Leok","Mongabay Indonesia","8 Mar 2023","https://mongabay.co.id/2023/03/08/was-was-panas-bumi-rusak-ruang-hidup-warga-poco-leok/amp/"],
+ mgb2023b:["Warga Tolak Proyek Geothermal Poco Leok, Ini Alasannya","Mongabay Indonesia","23 Mar 2023","https://mongabay.co.id/2023/03/23/warga-tolak-proyek-geothermal-poco-leok-ini-alasannya/"],
+ omb:["Pendataan Awal Lokasi Rencana Pengembangan PLTP Ulumbu Harus Secara Persuasif","Ombudsman RI Perwakilan NTT","tahun tidak tercantum","https://ombudsman.go.id/news/download/pwk--ombudsman-ntt-pendataan-awal-lokasi-rencana-pengembangan-pltp-ulumbu-harus-secara-persuasif"],
+ mgbEN2026:["Indonesian geothermal projects stall amid Indigenous concerns over justice","Mongabay (EN)","Apr 2026","https://news.mongabay.com/short-article/2026/04/indonesian-geothermal-projects-stall-amid-indigenous-concerns-over-justice/"],
+ nu2026:["Warga Keluhkan Dampak Sosial, Lingkungan, dan Kekerasan Proyek Panas Bumi","NU Online","31 Jan 2026","https://nu.or.id/nasional/warga-keluhkan-dampak-sosial-lingkungan-dan-kekerasan-proyek-panas-bumi-39KAZ"],
+ kata:["Panas Bumi Nusa Tenggara Timur: Ketika Janji Energi Bersih Terbentur Krisis Informasi","Katadata","tanggal tidak tercantum","https://katadata.co.id/analisisdata/6a291134008ff/panas-bumi-nusa-tenggara-timur-ketika-janji-energi-bersih-terbentur-krisis-informasi"],
+ smujo:["Keanekaragaman Spesies Tingkat Pohon di TWA Ruteng (Setiadi)","Biodiversitas (UNS)","2005","https://smujo.id/biodiv/article/download/616/638/636"],
+ kbaRuteng:["Ruteng — Key Biodiversity Area factsheet","KBA Partnership","penilaian 2002/2018","https://www.keybiodiversityareas.org/site/factsheet/15935/assessment"],
+ gnfi2021:["Rana Mese, Danau Serupa Cermin Raksasa di TWA Ruteng","Good News From Indonesia","23 Des 2021","https://www.goodnewsfromindonesia.id/2021/12/23/rana-mese-danau-serupa-cermin-raksasa-di-twa-ruteng"],
+ mgb2012:["Perburuan dan Deforestasi Akan Musnahkan Spesies Burung Langka NTT","Mongabay Indonesia","17 Agu 2012","https://mongabay.co.id/2012/08/17/perburuan-dan-deforestasi-akan-musnahkan-spesies-burung-langka-ntt/"],
+ kepmen2848:["Kepmen ESDM No. 2848/30/MEM/2012 tentang Penetapan WKP di Daerah Sembalun","JDIH Kementerian ESDM","2012","https://jdih.esdm.go.id/storage/document/Kepmen-esdm-2848-2012.pdf"],
+ cnbc2018:["ESDM Lelang 5 Blok Panas Bumi Langsung ke PLN","CNBC Indonesia","8 Mei 2018","https://www.cnbcindonesia.com/news/20180508142708-4-14111/esdm-lelang-5-blok-panas-bumi-langsung-ke-pln"],
+ kbaRinjani:["Gunung Rinjani — Key Biodiversity Area factsheet","KBA Partnership","penilaian 2014","https://www.keybiodiversityareas.org/site/factsheet/15922/assessment"],
+ ibaRinjani:["Gunung Rinjani — Important Bird Area factsheet","BirdLife International","2002/2004","https://datazone.birdlife.org/site/factsheet/gunung-rinjani-iba-indonesia/details"],
+ mgb2020air:["Berebut Air di Lembah Sembalun","Mongabay Indonesia","5 Sep 2020","https://mongabay.co.id/2020/09/05/berebut-air-di-lembah-sembalun/"],
+ esdm2013:["Kunjungan Wamen ESDM ke Proyek PLTP Bedugul","Kementerian ESDM","30 Apr 2013","https://esdm.go.id/id/media-center/arsip-berita/kunjungan-wamen-esdm-ke-proyek-pltp-bedugul"],
+ tge_koster:["Governor of Bali asks Indonesian government to stop planned geothermal project","ThinkGeoEnergy","tanggal tidak tercantum di cuplikan","https://www.thinkgeoenergy.com/governor-of-bali-asks-indonesian-government-to-stop-planned-geothermal-project/"],
+ mgb2019bali:["Menagih Komitmen Energi Bersih Terbarukan Gubernur Bali (Bagian 3)","Mongabay Indonesia","1 Mar 2019","https://mongabay.co.id/2019/03/01/menagih-komitmen-energi-bersih-terbarukan-gubernur-bali-bagian-3/amp/"],
+ tge2015:["Continued opposition to Bedugul project in Bali","ThinkGeoEnergy","2015","https://www.thinkgeoenergy.com/?p=24178"],
+ bisnis2025:["ESDM Dorong Kelanjutan PLTP Bedugul di Bali Usai Insiden Black Out","Bisnis.com","5 Mei 2025","https://ekonomi.bisnis.com/read/20250505/44/1874521/esdm-dorong-kelanjutan-pltp-bedugul-di-bali-usai-insiden-black-out"],
+ ibaBatukaru:["Batukaru — Important Bird Area factsheet","BirdLife International","2025","https://datazone.birdlife.org/site/factsheet/batukaru-iba-indonesia/details"],
+ unudBurung:["Kajian burung kawasan Bedugul dan sekitarnya","Jurnal Universitas Udayana","tahun tidak tercantum di cuplikan","https://ojs.unud.ac.id/index.php/blje/article/download/2407/1635"],
+ mgb2021bed:["Kawasan Hulu Bedugul: Ancaman Longsor dan Sampah (Bagian 2)","Mongabay Indonesia","14 Mar 2021","https://mongabay.co.id/2021/03/14/kawasan-hulu-bedugul-ancaman-longsor-dan-sampah-bagian-2/"],
+ ijog2023:["Numerical model of the Bedugul geothermal field","Indonesian Journal on Geoscience (IJOG)","2023","https://ijog.geologi.esdm.go.id/index.php/IJOG/article/view/845/425"],
+ we2017:["Geo Dipa Energi Ekspansi ke Jawa Timur","Warta Ekonomi","17 Jun 2017","https://wartaekonomi.co.id/read144872/geo-dipa-energi-ekspansi-ke-jawa-timur"],
+ tge2021gde:["Geo Dipa Energi plans to start drilling at Arjuno Welirang 2023","ThinkGeoEnergy","21 Okt 2021","https://www.thinkgeoenergy.com/geo-dipa-energi-plans-to-start-drilling-at-arjuno-welirang-2023/"],
+ tge2020gde:["Preparation for Arjuno-Welirang geothermal project in East Java ongoing","ThinkGeoEnergy","17 Feb 2020","https://www.thinkgeoenergy.com/preparation-for-arjuno-welirang-geothermal-project-in-east-java-ongoing/"],
+ jt2024a:["Pegunungan Arjuno-Welirang dikaji untuk eksplorasi panas bumi","JatimTIMES","8 Agu 2024","https://jatimtimes.com/baca/318065/20240808/163700/privacy"],
+ jt2024b:["Aktivis Lingkungan Soroti Eksplorasi Geothermal Arjuno-Welirang","JatimTIMES","24 Agu 2024","https://jatimtimes.com/baca/319245/20240824/191800/privacy"],
+ coreAW:["Kajian dampak rencana eksplorasi terhadap bentang lahan di WKP Arjuno-Welirang","Repositori akademik (core.ac.uk)","tahun tidak tercantum","https://core.ac.uk/download/490587649.pdf"],
+ mgb2019soerjo:["300 Hektar Tahura Raden Soerjo Terbakar, Ulah Pemburu Satwa?","Mongabay Indonesia","7 Agu 2019","https://mongabay.co.id/2019/08/07/300-hektar-tahura-raden-soerjo-terbakar-ulah-pemburu-satwa/"],
+ mgb2026lutung:["Masih Adakah Ruang Aman untuk Lutung Jawa?","Mongabay Indonesia","7 Feb 2026","https://mongabay.co.id/2026/02/07/masih-adakah-ruang-aman-untuk-lutung-jawa/"],
+ mgb2015cir:["Chevron Batalkan Proyek Geothermal Ciremai, Mengapa?","Mongabay Indonesia","23 Jan 2015","https://mongabay.co.id/2015/01/23/chevron-batalkan-proyek-geothermal-ciremai-mengapa/"],
+ detik2015:["Chevron Kembalikan 2 WK Panas Bumi ke ESDM","detikFinance","13 Nov 2015","https://finance.detik.com/energi/d-3070536/chevron-kembalikan-2-wk-panas-bumi-ke-esdm"],
+ kontan2015:["Chevron hengkang di dua proyek PLTP","Kontan","Jan 2015","https://industri.kontan.co.id/news/chevron-hengkang-di-dua-proyek-pltp"],
+ esdm2016:["Pemerintah Segera Lelang Kembali WKP Gunung Ciremai","Kementerian ESDM","28 Okt 2016","https://esdm.go.id/id/media-center/arsip-berita/pemerintah-segera-lelang-kembali-wkp-gunung-ciremai"],
+ mgb2014cir:["Geothermal Chevron Dinilai Tak Transparan, Warga Lereng Ciremai Ngadu ke Komnas HAM","Mongabay Indonesia","24 Apr 2014","https://mongabay.co.id/2014/04/24/geothermal-chevron-dinilai-tak-transparan-warga-lereng-ciremai-ngadu-ke-komnas-ham/"],
+ antaraTNGC:["Balai TNGC deteksi 3 macan tutul asli di Gunung Ciremai","Antara Jawa Barat","pemantauan 2024","https://jabar.antaranews.com/berita/569470/balai-tngc-deteksi-3-macan-tutul-asli-di-gunung-ciremai?page=all"],
+ medcom2023:["3 Macan Tutul Baru Terdeteksi di Kawasan Gunung Ciremai","Medcom","15 Nov 2023","https://www.medcom.id/nasional/daerah/GNlPjw5N-3-macan-tutul-baru-terdeteksi-berada-di-kawasan-gunung-ciremai"],
+ mgb2019kam:["Turun Status Jadi Taman Wisata Alam, Apakah Pengelolaan Kamojang-Papandayan akan Lebih Baik?","Mongabay Indonesia","6 Mar 2019","https://mongabay.co.id/2019/03/06/turun-status-jadi-taman-wisata-alam-apakah-pengelolaan-kamojang-papandayan-akan-lebih-baik/"],
+ mgb2019klhk:["KLHK Akan Kaji Ulang Turun Status Cagar Alam Kamojang dan Papandayan","Mongabay Indonesia","11 Mar 2019","https://mongabay.co.id/2019/03/11/klhk-akan-kaji-ulang-turun-status-cagar-alam-kamojang-dan-papandayan/"],
+ cnn2019:["Soal Kamojang, Aktivis Akan Gugat SK Menteri LHK ke PTUN","CNN Indonesia","1 Feb 2019","https://www.cnnindonesia.com/nasional/20190201104843-20-365616/soal-kamojang-aktivis-akan-gugat-sk-menteri-lhk-ke-ptun"],
+ bisnis2019:["KLHK Jamin Perubahan Status Gunung Papandayan Mengedepankan Prinsip Konservasi","Bisnis.com","5 Mar 2019","https://ekonomi.bisnis.com/read/20190305/99/896522/klhk-jamin-perubahan-status-gunung-papandayan-mengedepankan-prinsip-konservasi"],
+ lip6barito:["Barito Pacific Tambah Kepemilikan 3 Aset Geothermal","Liputan6","tanggal tidak tercantum di cuplikan","https://www.liputan6.com/bisnis/read/5169833/barito-pacific-tambah-kepemilikan-3-aset-geothermal"],
+ acen:["Salak and Darajat Geothermal Plants (project page)","ACEN","data per Des 2024","https://www.acenrenewables.com/project/salak-darajat-geothermal-plants/"],
+ pgeKam:["Materi Keanekaragaman Hayati PGE Area Kamojang","PT Pertamina Geothermal Energy","2025","https://www.pge.pertamina.com/Media/Uploads/Materi-Kehati---PGE-Area-Kamojang.pdf"],
+ ugmKam:["Respon komunitas burung terhadap PLTP Kamojang (Jurnal Ilmu Kehutanan UGM)","Jurnal Ilmu Kehutanan UGM","tahun tidak tercantum di cuplikan","https://jurnal.ugm.ac.id/jikfkt/article/download/40145/22600"],
+ mgb2026gp:["Protes Warga Tak Hentikan Pembangkit Panas Bumi Gede Pangrango","Mongabay Indonesia","2 Feb 2026","https://mongabay.co.id/2026/02/02/protes-warga-tak-hentikan-pembangkit-panas-bumi-gede-pangrango/"],
+ mgb2025gp:["Warga Gunung Gede Pangrango Protes Pembangkit Panas Bumi","Mongabay Indonesia","24 Jul 2025","https://mongabay.co.id/2025/07/24/warga-gunung-gede-pangrango-protes-pembangkit-panas-bumi/"],
+ mgb2025gp2:["Warga Waswas Pertanian Terdampak Panas Bumi Gunung Gede Pangrango","Mongabay Indonesia","2 Des 2025","https://mongabay.co.id/2025/12/02/warga-waswas-pertanian-terdampak-panas-bumi-gunung-gede-pangrango/"],
+ mgb2026perempuan:["Para Perempuan Gunung Gede Pangrango Khawatir Proyek Panas Bumi","Mongabay Indonesia","18 Jan 2026","https://mongabay.co.id/2026/01/18/para-perempuan-gunung-gede-pangrango-khawatir-proyek-panas-bumi/"],
+ esdm2022:["Penawaran WPSPE Panas Bumi di Daerah Cipanas, Kabupaten Cianjur","Kementerian ESDM (Siaran Pers 48.Pers/04/SJI/2022)","29 Jan 2022","https://esdm.go.id/id/media-center/arsip-berita/penawaran-wilayah-penugasan-survei-pendahuluan-dan-eksplorasi-panas-bumi-di-daerah-cipanas-kabupaten-cianjur-provinsi-jawa-barat-"],
+ bisnis2024:["Sinarmas Terjun ke Bisnis Panas Bumi, Intip Progres Proyek Perdana di Cipanas","Bisnis.com","18 Mei 2024","https://ekonomi.bisnis.com/read/20240518/44/1766505/sinarmas-terjun-ke-bisnis-panas-bumi-intip-progres-proyek-perdana-di-cipanas"],
+ kompas2025:["Pengamat UGM: Panas Bumi Memang Punya Risiko, tapi Lebih Rendah dari Energi Lain","Kompas.com","8 Agu 2025","https://lestari.kompas.com/read/2025/08/08/120000286/pengamat-ugm--panas-bumi-memang-punya-risiko-tapi-lebih-rendah-dari-energi"],
+ esdmCipanas:["Kembangkan Infrastruktur Energi di Cipanas, Pemerintah Utamakan Pembangunan Ramah Lingkungan","Kementerian ESDM","tanggal tidak tercantum di cuplikan","https://esdm.go.id/id/media-center/arsip-berita/kembangkan-infrastruktur-energi-di-cipanas-pemerintah-utamakan-pembangunan-ramah-lingkungan"],
+ ipb2022:["Keanekaragaman Jenis Mamalia di Resort Bodogol, TN Gunung Gede Pangrango (Mustari)","IPB University","2022","https://repository.ipb.ac.id/handle/123456789/116417"],
+ bisnis2022:["Profil Star Energy Milik Taipan Prajogo Pangestu","Bisnis.com","27 Okt 2022","https://market.bisnis.com/read/20221027/192/1591921/profil-star-energy-milik-taipan-prajogo-pangestu"],
+ gemSalak:["Gunung Salak geothermal power plant","Global Energy Monitor (GEM Wiki)","diakses Des 2026","https://www.gem.wiki/Gunung_Salak_geothermal_power_plant"],
+ antara2025:["Populasi macan tutul, elang, dan owa jawa di TNGHS terancam punah","Antara","4 Des 2025","https://jogja.antaranews.com/berita/787108/populasi-macan-tutul-elang-dan-owa-jawa-di-tnghs-terancam-punah"],
+ antaraKor:["Ada jembatan hidup di Halimun Salak","Antara Megapolitan","tanggal tidak tercantum di cuplikan","https://megapolitan.antaranews.com/berita/1980/ada-jembatan-hidup-di-halimun-salak"],
+ ipbTNGHS:["Distribusi dan karakteristik habitat bersama elang jawa, macan tutul jawa, dan owa jawa di TNGHS","IPB University (repositori)","tahun tidak tercantum di cuplikan","https://repository.ipb.ac.id/handle/123456789/166599?show=full"],
+ bbgSE:["Hot power: a clean energy game-changer for Indonesia (konten bersponsor Star Energy)","Bloomberg (sponsored)","tanggal tidak tercantum","https://sponsored.bloomberg.com/article/star-energy-geothermal/hot-power-a-clean-energy-game-changer-for-indonesia"],
+ mgb2024sm:["Jatuh Korban Berulang, Mengapa Panas Bumi Sorik Marapi Terus Jalan?","Mongabay Indonesia","16 Mar 2024","https://mongabay.co.id/2024/03/16/jatuh-korban-berulang-mengapa-panas-bumi-sorik-marapi-terus-jalan/"],
+ esdm2021:["Paparan gas H2S, Kementerian ESDM hentikan sementara aktivitas PLTP Sorik Marapi (Siaran Pers 036.Pers/04/SJI/2021)","Kementerian ESDM","26 Jan 2021","https://esdm.go.id/en/media-center/news-archives/investigtoxic-gas-leaking-energy-ministry-suspends-sorik-marapi-geothermal-power-plantasi-paparan-gas-h2s-kementerian-esdm-hentikan-sementara-aktivitas-pltp-sorik-marapi-"],
+ mgb2021sm:["Kebocoran Gas Beracun di Pembangkit Panas Bumi Sorik Marapi, 5 Orang Tewas","Mongabay Indonesia","3 Feb 2021","https://mongabay.co.id/2021/02/03/kebocoran-gas-beracun-di-pembangkit-panas-bumi-sorik-marapi-5-orang-tewas/"],
+ mgb2022sm1:["Puluhan Warga Dekat Pembangkit Sorik Marapi Keracunan Lagi","Mongabay Indonesia","14 Mar 2022","https://mongabay.co.id/2022/03/14/puluhan-warga-dekat-pembangkit-sorik-marapi-keracunan-lagi-mengapa-terus-berulang/amp/"],
+ mgb2022sm2:["Terulang Lagi, Pipa Gas Panas Bumi Sorik Marapi Bocor, Puluhan Warga Keracunan","Mongabay Indonesia","28 Apr 2022","https://mongabay.co.id/2022/04/28/terulang-lagi-pipa-gas-panas-bumi-sorik-marapi-bocor-puluhan-warga-keracunan/amp/"],
+ mgb2022sm3:["Panas Bumi Sorik Marapi Terus Telan Korban","Mongabay Indonesia","22 Sep 2022","https://mongabay.co.id/2022/09/22/panas-bumi-sorik-marapi-terus-telan-korban/amp/"],
+ kata2024:["Ratusan Warga Keracunan, ESDM Investigasi Kebocoran Gas PLTP SMGP","Katadata","23 Feb 2024","https://katadata.co.id/berita/energi/65d882a706f19/ratusan-warga-keracunan-esdm-investigasi-kebocoran-gas-pltp-smgp"],
+ bisnis2024sm:["Dugaan Paparan Gas Terjadi Lagi Saat Uji Sumur PLTP Sorik Marapi, Ini Kata ESDM","Bisnis.com","23 Feb 2024","https://ekonomi.bisnis.com/read/20240223/44/1743558/dugaan-paparan-gas-terjadi-lagi-saat-uji-sumur-pltp-sorik-marapi-ini-kata-esdm"],
+ mgb2025derita:["Derita Warga Terdampak Proyek Energi","Mongabay Indonesia","29 Mei 2025","https://mongabay.co.id/2025/05/29/derita-warga-terdampak-proyek-energi/"],
+ mgb2025lumpur:["Makin Terang, Semburan Lumpur Geothermal Sorik Marapi Mengandung H2S","Mongabay Indonesia","26 Mei 2025","https://mongabay.co.id/2025/05/26/makin-terang-semburan-lumpur-geothermal-sorik-marapi-mengandung-h2s/amp/"],
+ gemSM:["Sorik Marapi geothermal power plant","Global Energy Monitor (GEM Wiki)","diakses Des 2026","https://gem.wiki/Sorik_Marapi_geothermal_power_plant"],
+ tge2025sm:["Kaishan acquires 100% stake at Sorik Marapi Geothermal Power","ThinkGeoEnergy","28 Jul 2025","https://www.thinkgeoenergy.com/kaishan-acquires-100-stake-at-sorik-marapi-geothermal-power-indonesia/"],
+ mgb2023tiger:["Harimau Batang Gadis Muncul di Kebun dan Pemukiman, Mengapa?","Mongabay Indonesia","5 Jul 2023","https://mongabay.co.id/2023/07/05/harimau-batang-gadis-muncul-di-kebun-dan-pemukiman-mengapa/"],
+ pmcTapir:["Asian tapir in Batang Gadis National Park (artikel ilmiah)","PMC / NCBI","2023","https://pmc.ncbi.nlm.nih.gov/articles/PMC10735268/"],
+ intlParks:["Batang Gadis National Park","International Parks","diakses Des 2026","https://www.internationalparks.org/park/Batang%20Gadis"],
+ pgeSib:["Sibayak (profil area operasi)","PT Pertamina Geothermal Energy","diakses Des 2026","https://pge.pertamina.com/en/own-operation/sibayak"],
+ tgedbSib:["PLTP Sibayak (database pembangkit)","ThinkGeoEnergy","diakses Des 2026","https://db.thinkgeoenergy.com/plants/3188"],
+ gemSib:["Sibayak geothermal power plant","Global Energy Monitor (GEM Wiki)","diakses Des 2026","https://gem.wiki/Sibayak_geothermal_power_plant"],
+ jatam:["Sebaran Panas Bumi di Kawasan Konservasi (tabel & peta)","Diolah dari Database JATAM","berkas yang dilampirkan pengguna","#"]
+};
+
+
+const PILOT={
+1:{tipe:"WKP",lat:-8.668,lng:120.389,akurasi:"Perkiraan, sekitar PLTP Ulumbu/Poco Leok (Kec. Satar Mese)",
+ tahap:"Operasi",izin:"Penetapan/penugasan wilayah",dev:"PT PLN (Persero)",
+ lokasi:"Kec. Satar Mese, Kab. Manggarai, NTT. Perluasan direncanakan di Poco Leok, mencakup Desa Lungar, Mocok, dan Wewo menurut Ombudsman NTT, atau Lungar, Mocok, dan Golo Muntas menurut Mongabay.",
+ kapRencana:[{t:"Perluasan Unit 5–6 berkapasitas 2×20 MW, dengan rencana wellpad D sampai I.",l:"pemerintah",src:["omb"]},{t:"Kapasitas total ditargetkan naik dari 7,5 MW menjadi 40 MW.",l:"media",d:"2024",src:["mgb2024a"]}],
+ kapOperasi:[{t:"Mongabay (2024) menyebut kapasitas yang beroperasi sekitar 7,5 MW.",l:"media",src:["mgb2024a"]},{t:"PLTP Ulumbu beroperasi sejak 2011.",l:"media",src:["mgb2023a"]}],
+ tahapTeks:"Unit lama beroperasi. Perluasan ke Poco Leok masih tahap pengadaan lahan dan, menurut laporan 2025, tertunda tanpa dibatalkan resmi.",
+ izinItems:[{t:"SK Bupati Manggarai No. HK/417/2022 (1 Desember 2022) menetapkan lokasi perluasan PLTP Ulumbu di Poco Leok.",l:"fakta",src:["mgb2025ptun"]}],
+ izinJenis:null,izinTahun:"SK penetapan lokasi: 2022, oleh Bupati Manggarai. Izin panas bumi dan persetujuan penggunaan kawasan hutan: "+NA,
+ izinUbah:[{t:"Pada 3 September 2025, warga menggugat Bupati Manggarai ke PTUN. Sebelumnya, Koalisi Advokasi Poco Leok telah mengirim keberatan administratif pada 3 Juli 2025.",l:"fakta",src:["mgb2025ptun"]}],
+ update:[{d:"Jun 2025",t:"Direktur Panas Bumi Kementerian ESDM meninjau progres Unit 5–6. Ia menyebut perluasan juga dimaksudkan untuk memulihkan tekanan uap unit yang ada.",l:"pemerintah",src:["inv2025"]},{d:"2025",t:"Eksplorasi di Poco Leok disebut masih tertunda, tetapi belum dibatalkan secara resmi.",l:"media",src:["mgbEN2026"]}],
+ ekspansi:[{t:"Perluasan Unit 5–6 ke Poco Leok, yang jaraknya sekitar 3–5 km dari tapak lama.",l:"media",src:["mgb2023a","omb"]}],
+ konflik:{ringkas:"Mayoritas komunitas adat (gendang) di Poco Leok menolak perluasan. Menurut seorang tokoh warga, hanya 2 dari 12 gendang yang menerima.",l:"warga",src:["mgb2024a"],
+  kronologi:[{d:"Des 2022",t:"Bupati menerbitkan SK penetapan lokasi perluasan.",l:"fakta",src:["mgb2025ptun"]},{d:"Okt 2024",t:"Tim pengadaan lahan datang ke wellpad D di Desa Lungar. Koalisi masyarakat sipil kemudian meminta Kapolri menghentikan kekerasan terhadap warga penolak.",l:"media",src:["mgb2024a","mgb2024b"]},{d:"5 Jun 2025",t:"Warga menggelar aksi di Kantor Bupati. Seorang warga kemudian menggugat bupati ke PTUN dengan dalil intimidasi.",l:"media",src:["mgb2025ptun"]}],
+  pihak:"Masyarakat adat Poco Leok (gendang), PT PLN, Pemkab Manggarai, Kementerian ESDM, aparat keamanan, Koalisi Advokasi Poco Leok.",
+  isu:"Tanah ulayat dan ruang hidup, kekhawatiran pada sumber air, risiko gempa, partisipasi warga, dan dugaan kekerasan dalam pengadaan lahan."},
+ dampak:[{t:"Warga mengaitkan longsor dan tanah turun di Tantong dengan PLTP Ulumbu.",l:"warga",d:"2023",src:["mgb2023b"]},{t:"Seorang warga menyampaikan hasil panen turun sejak pemanfaatan panas bumi dimulai pada 2011.",l:"warga",d:"2026",src:["nu2026"]},{t:"Warga sekitar melaporkan tanaman buah makin sulit tumbuh.",l:"warga",src:["kata"]},{t:"Warga khawatir perluasan memperparah risiko gempa dan merusak sumber air. Belum ditemukan kajian seismik atau hidrologi independen.",l:"dugaan",src:["mgb2024b"]}],
+ eko:{kawasan:"TWA Ruteng menurut data JATAM. TWA ini ditetapkan lewat SK Menhut No. 456/Kpts-II/1993 dengan luas 32.264 ha.",src:["smujo"],
+  tutupan:[{t:"TWA Ruteng memuat tipe hutan alam dataran rendah dan sub-pegunungan.",l:"penelitian",src:["smujo"]}],
+  satwa:[{t:"Punai flores (Treron floris, Rentan/VU) tercatat di KBA Ruteng.",l:"fakta",src:["kbaRuteng"]},{t:"Tikus raksasa poco ranaka, hewan endemik Pegunungan Ruteng.",l:"media",src:["gnfi2021"]},{t:"Kawasan ini juga dilaporkan menjadi lokasi perburuan burung.",l:"media",d:"2012",src:["mgb2012"]}],
+  risiko:[{t:NA+" Belum ada kajian khusus dampak perluasan PLTP terhadap satwa di TWA Ruteng.",l:null}]},
+ catatan:null},
+
+2:{tipe:"WKP",lat:-8.36,lng:116.52,akurasi:"Perkiraan, sekitar Lembah Sembalun",
+ tahap:"Status belum diketahui",izin:"Penetapan/penugasan wilayah",dev:"Belum diketahui (ditawarkan ke PT PLN, 2018)",
+ lokasi:"Daerah Sembalun, Kab. Lombok Timur, NTB.",
+ kapRencana:[{t:"WKP Sembalun berkapasitas 20 MW ditawarkan langsung kepada PT PLN pada 2018.",l:"media",src:["cnbc2018"]}],
+ kapOperasi:[{t:"Tidak ada pembangkit beroperasi yang ditemukan.",l:null}],
+ tahapTeks:"WKP ditetapkan pada 2012 dan ditawarkan langsung kepada PT PLN pada 2018.",
+ izinItems:[{t:"WKP ditetapkan lewat Kepmen ESDM No. 2848/30/MEM/2012.",l:"fakta",src:["kepmen2848"]}],
+ izinJenis:"Penetapan WKP. Izin panas bumi dan persetujuan penggunaan kawasan hutan: "+NA,izinTahun:"2012, oleh Menteri ESDM",
+ izinUbah:[{t:"2018: penawaran langsung kepada PLN. Hasilnya: "+NA,l:"media",src:["cnbc2018"]}],
+ update:[{t:NA,l:null}],ekspansi:[],
+ konflik:{ringkas:NA+" Penolakan yang tercatat di Sembalun terkait proyek pariwisata di Rinjani, bukan panas bumi.",l:null,src:[],kronologi:[],pihak:null,isu:null},
+ dampak:[{t:"Konteks, bukan dampak proyek: warga Sembalun menghadapi persoalan akses air bersih.",l:"media",d:"2020",src:["mgb2020air"]}],
+ eko:{kawasan:"Gunung Rinjani (TN Gunung Rinjani) menurut data JATAM.",src:[],
+  tutupan:[{t:NA,l:null}],
+  satwa:[{t:"Kakatua jambul kuning (Cacatua sulphurea, Kritis/CR) dan lutung jawa (Trachypithecus auratus, VU) tercatat di KBA Gunung Rinjani.",l:"fakta",src:["kbaRinjani"]},{t:"Punai flores (Treron floris, VU) menjadi spesies pemicu IBA Rinjani.",l:"fakta",src:["ibaRinjani"]}],
+  risiko:[{t:NA,l:null}]},catatan:null},
+
+3:{tipe:"WKP",lat:-8.28,lng:115.15,akurasi:"Perkiraan, Kaldera Bratan/Bedugul",
+ tahap:"Terhenti / dikembalikan",izin:"Dikembalikan / terhenti",dev:"PT Pertamina Geothermal Energy & Bali Energy Ltd",
+ lokasi:"Bedugul, Kec. Baturiti, Kab. Tabanan, Bali.",
+ kapRencana:[{t:"Hingga 175 MW jika dioptimalkan.",l:"pemerintah",d:"2013",src:["esdm2013"]},{t:"Pemodelan numerik memperkirakan cadangan terduga 136,3 MW dan terbukti 33,4 MW untuk 30 tahun.",l:"penelitian",d:"2023",src:["ijog2023"]}],
+ kapOperasi:[{t:"0 MW. Baru tiga sumur (BEL-1, BEL-2, BEL-3) yang dinyatakan siap.",l:"pemerintah",d:"2013",src:["esdm2013"]}],
+ tahapTeks:"Terhenti. Kegiatan berhenti sejak sekitar 2005, setelah penolakan berulang.",
+ izinItems:[{t:"Dikembangkan PGE dan Bali Energy Ltd dengan skema kontrak operasi bersama (KOB). Izin eksplorasi terbit 1996 dan izin pengeboran enam sumur 1997.",l:"media",src:["tge_koster"]}],
+ izinJenis:"Kontrak operasi bersama (KOB/JOC)",izinTahun:"Izin eksplorasi 1996 dan izin pengeboran 1997. Instansi penerbit: "+NA,
+ izinUbah:[{t:"Gubernur Bali Wayan Koster menyatakan proyek dihentikan.",l:"pemerintah",src:["tge_koster"]}],
+ update:[{d:"5 Mei 2025",t:"Setelah blackout di Bali, Dirjen EBTKE Kementerian ESDM mendorong proyek PLTP Bedugul dilanjutkan.",l:"pemerintah",src:["bisnis2025"]}],
+ ekspansi:[],
+ konflik:{ringkas:"Masyarakat menolak sejak 1997. Walhi Bali, PHDI, dan DPRD Bali termasuk pihak yang menolak.",l:"media",src:["tge_koster","mgb2019bali"],
+  kronologi:[{d:"1974",t:"Wilayah kerja Pertamina ditetapkan dan kegiatan awal dimulai.",l:"media",src:["tge_koster"]},{d:"1997",t:"Pengeboran dimulai dan penolakan warga muncul.",l:"media",src:["tge_koster"]},{d:"6 Mei 2015",t:"Gubernur Pastika kembali menyatakan menolak proyek.",l:"pemerintah",src:["tge2015"]},{d:"2025",t:"Kementerian ESDM kembali mendorong kelanjutan proyek.",l:"pemerintah",src:["bisnis2025"]}],
+  pihak:"PGE, Bali Energy Ltd, Pemprov Bali, DPRD Bali, Walhi Bali, PHDI, masyarakat Bedugul.",
+  isu:"Kesucian kawasan hulu menurut kepercayaan Hindu Bali dan kekhawatiran pada krisis air."},
+ dampak:[{t:"Ada kekhawatiran pengeboran memperparah krisis air Bali. Tidak ditemukan data dampak terukur.",l:"dugaan",src:["tge2015"]}],
+ eko:{kawasan:"Gunung Batukau menurut data JATAM. Cagar Alam Batukahu I–III ditetapkan pada 1974 dengan kategori IUCN Ia.",src:["ibaBatukaru"],
+  tutupan:[{t:"Cekungan Bedugul berupa hutan gunung dengan tiga danau sumber air penting, yaitu Beratan, Buyan, dan Tamblingan.",l:"media",d:"2021",src:["mgb2021bed"]}],
+  satwa:[{t:"Kawasan Bedugul dihuni sedikitnya 56 jenis burung. Delapan di antaranya dilindungi, dan sebagian endemik Jawa–Bali.",l:"penelitian",src:["unudBurung"]}],
+  risiko:[{t:NA,l:null}]},catatan:null},
+
+9:{tipe:"WKP",lat:-7.73,lng:112.56,akurasi:"Perkiraan, sekitar manifestasi Padusan/Cangar",
+ tahap:"Eksplorasi / persiapan",izin:"Penetapan/penugasan wilayah",dev:"PT Geo Dipa Energi (Persero)",
+ lokasi:"Mencakup Kab. Mojokerto, Kab. Pasuruan, Kab. Malang, dan Kota Batu, Jawa Timur. Manifestasinya antara lain di Padusan (Pacet) dan Cangar.",
+ kapRencana:[{t:"Potensi sekitar 180–190 MW.",l:"klaim",src:["tge2020gde","we2017"]}],
+ kapOperasi:[{t:"Tidak ada pembangkit beroperasi.",l:null}],
+ tahapTeks:"Persiapan eksplorasi. Survei MT/TDEM sudah dilakukan, dan pengeboran direncanakan mulai 2023.",
+ izinItems:[{t:"Geo Dipa memperoleh WKP Arjuno-Welirang pada 2017.",l:"media",src:["we2017"]}],
+ izinJenis:"Penugasan WKP ke BUMN. Izin penggunaan kawasan Tahura: "+NA,izinTahun:"2017",
+ izinUbah:[{t:"Pada 2021, Dirut Geo Dipa menyebut pihaknya sedang mensosialisasikan perubahan Tahura dalam kerangka Proyek Strategis Nasional. Status perubahan fungsi kawasan itu belum terverifikasi.",l:"klaim",src:["tge2021gde"]}],
+ update:[{d:"Agu 2024",t:"Badan Geologi Kementerian ESDM mensosialisasikan kajian eksplorasi dan menunggu persiapan Geo Dipa, termasuk soal faktor sosial.",l:"pemerintah",src:["jt2024a","jt2024b"]}],
+ ekspansi:[],
+ konflik:{ringkas:"Belum ditemukan konflik terbuka yang terverifikasi. Aktivis lingkungan mempertanyakan dampaknya terhadap stabilitas lingkungan dan sumber daya alam.",l:"media",src:["jt2024b"],kronologi:[],pihak:"Geo Dipa Energi, Badan Geologi, pengelola Tahura R. Soerjo, aktivis lingkungan.",isu:"Kestabilan lingkungan dan sumber air."},
+ dampak:[{t:"Sebuah kajian akademik menilai lokasi WKP di dalam Tahura berpotensi berdampak pada bentang alam dan ekosistem.",l:"penelitian",src:["coreAW"]}],
+ eko:{kawasan:"Tahura R. Soerjo menurut data JATAM. Tahura ini mencakup hutan lindung Gunung Anjasmoro, Arjuno, dan kawasan lain.",src:[],
+  tutupan:[{t:"Hutan kering primer dan sekunder mendominasi, dengan tajuk yang relatif terjaga.",l:"pemerintah",d:"2026",src:["mgb2026lutung"]}],
+  satwa:[{t:"Satwa dilindungi yang tercatat antara lain elang jawa (Nisaetus bartelsi), rusa, dan macan tutul.",l:"media",d:"2019",src:["mgb2019soerjo"]},{t:"Lutung jawa masih bertahan dan memakai hampir seluruh blok hutan bertutupan baik.",l:"pemerintah",d:"2026",src:["mgb2026lutung"]}],
+  risiko:[{t:"Pengelola Tahura mengingatkan fragmentasi hutan, sekecil apa pun, bisa berdampak besar pada kelompok lutung jawa.",l:"pemerintah",d:"2026",src:["mgb2026lutung"]},{t:"Kebakaran hutan rutin terjadi dan perburuan menekan satwa.",l:"media",src:["mgb2019soerjo"]}]},
+ catatan:null},
+
+13:{tipe:"WKP",lat:-6.925,lng:108.455,akurasi:"Perkiraan, lereng timur Gunung Ciremai",
+ tahap:"Terhenti / dikembalikan",izin:"Dikembalikan / terhenti",dev:"Tidak ada (Chevron mundur, 2015)",
+ lokasi:"Kab. Kuningan dan Kab. Majalengka, Jawa Barat.",
+ kapRencana:[{t:"Direncanakan 55 MW dari potensi sumber daya sekitar 150 MW.",l:"pemerintah",d:"2016",src:["esdm2016"]}],
+ kapOperasi:[{t:"Tidak ada pembangkit beroperasi.",l:null}],
+ tahapTeks:"Dikembalikan ke negara. Pada 2016 pemerintah menyatakan akan melelang ulang.",
+ izinItems:[{t:"Chevron menjadi satu-satunya peserta sekaligus pemenang lelang WKP Ciremai pada 2011, lalu mengembalikan WKP itu pada 2015.",l:"fakta",src:["mgb2015cir","detik2015"]}],
+ izinJenis:"WKP hasil lelang",izinTahun:"Lelang 2011 oleh pemerintah. Rincian izin: "+NA,
+ izinUbah:[{t:"Menurut detikFinance, WKP dikembalikan karena berada di hutan konservasi. Pemerintah menyebut akan menurunkan status hutannya lebih dulu.",l:"pemerintah",d:"2015",src:["detik2015"]},{t:"Versi lain menyebut potensinya kecil dan tidak ekonomis. Penolakan warga juga disebut sebagai faktor.",l:"pemerintah",d:"2015",src:["kontan2015"]}],
+ update:[{d:"Okt 2016",t:"Pemerintah menyatakan akan segera melelang kembali WKP Gunung Ciremai.",l:"pemerintah",src:["esdm2016"]},{t:"Status lelang ulang atau penugasan setelah 2016: "+NA,l:null}],
+ ekspansi:[],
+ konflik:{ringkas:"Warga lereng Ciremai menolak eksplorasi karena proses dinilai tidak transparan.",l:"media",src:["mgb2014cir"],
+  kronologi:[{d:"20 Okt 2010",t:"Rapat Pemprov Jabar, Kementerian ESDM, dan Balai TNGC menyepakati luas WKP 23.646,27 ha.",l:"media",src:["mgb2014cir"]},{d:"21 Apr 2014",t:"Sekitar seratus warga yang tergabung dalam Gempur mengadu ke Komnas HAM.",l:"media",src:["mgb2014cir"]},{d:"2015",t:"Chevron mundur dan mengembalikan WKP.",l:"fakta",src:["mgb2015cir","detik2015"]}],
+  pihak:"Warga lereng Ciremai (Gempur), Chevron, Kementerian ESDM, Pemprov Jabar, Balai TNGC, Komnas HAM.",
+  isu:"Transparansi, ancaman terhadap kampung, dan status kawasan konservasi."},
+ dampak:[{t:NA,l:null}],
+ eko:{kawasan:"TN Gunung Ciremai menurut data JATAM. Kawasan ini sempat diwacanakan berubah menjadi Taman Hutan Raya (2020).",src:[],
+  tutupan:[{t:NA,l:null}],
+  satwa:[{t:"Macan tutul, surili, dan elang jawa menjadi satwa prioritas yang dipantau Balai TNGC.",l:"pemerintah",d:"2023",src:["medcom2023"]},{t:"Kamera jebak mendeteksi tiga individu macan tutul asli dan satu individu hasil introduksi.",l:"pemerintah",d:"2024",src:["antaraTNGC"]}],
+  risiko:[{t:NA,l:null}]},catatan:null},
+
+16:{tipe:"WKP",lat:-7.145,lng:107.795,akurasi:"Perkiraan, area PLTP Kamojang",
+ tahap:"Operasi",izin:"Beroperasi, izin rinci belum ditemukan",dev:"PT Pertamina Geothermal Energy (Kamojang); Star Energy Geothermal (Darajat)",
+ lokasi:"Kab. Bandung dan Kab. Garut, Jawa Barat. PLTP Kamojang di Desa Laksana, Kab. Bandung.",
+ kapRencana:[{t:NA,l:null}],
+ kapOperasi:[{t:"Kamojang: 235 MW (PGE).",l:"pemerintah",d:"2019",src:["bisnis2019"]},{t:"Darajat: 271 MW (Star Energy), beroperasi komersial sejak 1994.",l:"klaim",src:["lip6barito","acen"]}],
+ tahapTeks:"Operasi. Pemanfaatan panas bumi di Kamojang berlangsung sejak 1974.",
+ izinItems:[{t:"SK.25/MENLHK/SETJEN/PLA.2/1/2018 (10 Januari 2018) mengubah sebagian CA Kamojang (±2.391 ha) dan CA Gunung Papandayan (±1.991 ha) menjadi Taman Wisata Alam.",l:"fakta",src:["cnn2019","bisnis2019"]},{t:"Menurut KLHK, PGE memanfaatkan 56,85 ha atau 1,97% dari luas TWA.",l:"pemerintah",src:["bisnis2019"]}],
+ izinJenis:"Pemanfaatan jasa lingkungan panas bumi di kawasan konservasi. Dokumen izin panas bumi dan persetujuan penggunaan kawasan hutan: "+NA,izinTahun:"Perubahan fungsi kawasan: 2018, oleh Menteri LHK",
+ izinUbah:[{t:"Pada Maret 2019, KLHK berjanji membentuk tim untuk mengkaji ulang SK 25/2018.",l:"pemerintah",src:["mgb2019klhk"]},{t:"Aktivis menyatakan akan menggugat SK tersebut ke PTUN. Hasil gugatan: "+NA,l:"media",src:["cnn2019"]}],
+ update:[{t:"Perkembangan operasional terbaru (2025–2026): "+NA,l:null}],ekspansi:[],
+ konflik:{ringkas:"Aliansi Cagar Alam Jawa Barat, Walhi Jabar, dan kelompok pecinta alam menolak penurunan status cagar alam yang dinilai memuluskan pemanfaatan panas bumi.",l:"media",src:["mgb2019klhk","cnn2019"],
+  kronologi:[{d:"10 Jan 2018",t:"SK perubahan fungsi kawasan terbit.",l:"fakta",src:["cnn2019"]},{d:"Jan–Mar 2019",t:"Aksi protes digelar di KLHK dan muncul rencana gugatan PTUN.",l:"media",src:["cnn2019"]},{d:"Mar 2019",t:"KLHK menyatakan akan mengkaji ulang SK tersebut.",l:"pemerintah",src:["mgb2019klhk"]}],
+  pihak:"KLHK, BBKSDA Jabar, PGE, Star Energy, Walhi Jabar, Aliansi Cagar Alam Jabar.",
+  isu:"Perubahan fungsi kawasan konservasi dan degradasi hulu DAS Cimanuk dan Citarum."},
+ dampak:[{t:"Walhi Jabar menilai penurunan status berdampak pada degradasi ekosistem di hulu DAS Cimanuk dan Citarum.",l:"dugaan",src:["mgb2019klhk"]}],
+ eko:{kawasan:"CA Kawah Kamojang dan TWA Gunung Papandayan menurut data JATAM. Sebagian kawasan telah berubah menjadi TWA sejak 2018.",src:["cnn2019"],
+  tutupan:[{t:"Kawasan mengalami tekanan berupa penggembalaan ternak, perambahan, pencurian kayu, dan perburuan.",l:"pemerintah",src:["mgb2019kam"]}],
+  satwa:[{t:"PGE mencantumkan macan tutul jawa sebagai bagian dari warisan alam area Kamojang. Perusahaan juga mendukung Pusat Konservasi Elang Kamojang untuk elang jawa sejak 2014.",l:"klaim",d:"2025",src:["pgeKam"]}],
+  risiko:[{t:"Sebuah penelitian membandingkan komunitas burung di lokasi terdampak PLTP dengan lokasi referensi. Hasil rinci belum dikutip di sini.",l:"penelitian",src:["ugmKam"]}]},
+ catatan:null},
+
+24:{tipe:"WPSPE",lat:-6.742,lng:107.025,akurasi:"Perkiraan, Desa Cipendawa (Pacet)",
+ tahap:"Eksplorasi / persiapan",izin:"Penetapan/penugasan wilayah",dev:"PT Daya Mas Geopatra Pangrango (Sinarmas / PT Dian Swastatika Sentosa Tbk)",
+ lokasi:"Kec. Cipanas dan Pacet, Kab. Cianjur, Jawa Barat. Beberapa liputan juga menyebut Kec. Cugenang. Titik protes berada di Desa Cipendawa dan Desa Sukatani.",
+ kapRencana:[{t:"Cadangan 85 MWe dengan luas WPSPE 3.180 ha.",l:"fakta",d:"2022",src:["esdm2022"]}],
+ kapOperasi:[{t:"Tidak ada pembangkit beroperasi.",l:null}],
+ tahapTeks:"Persiapan dan awal eksplorasi. Mobilisasi alat berat dan pengukuran lahan menuai penolakan warga.",
+ izinItems:[{t:"WPSPE Cipanas ditetapkan lewat Keputusan Menteri Investasi/Kepala BKPM atas nama Menteri ESDM No. 1/1/PSPB/PMDN/2022.",l:"media",src:["kompas2025"]},{t:"PT Daya Mas Geopatra Pangrango ditetapkan sebagai pemenang penawaran pada April 2022.",l:"media",src:["bisnis2024"]}],
+ izinJenis:"Penugasan Survei Pendahuluan dan Eksplorasi (PSPE). Persetujuan penggunaan kawasan TNGGP: "+NA,izinTahun:"2022, oleh Kementerian Investasi/BKPM atas nama Menteri ESDM",
+ izinUbah:[{t:NA,l:null}],
+ update:[{d:"26 Jan 2026",t:"Warga menghadang mobilisasi tiga alat berat di Desa Cipendawa. Setelah diskusi sekitar dua jam, alat berat diturunkan kembali.",l:"media",src:["mgb2026gp"]},{d:"Des 2025",t:"Warga mengusir utusan perusahaan yang hendak mengukur dan memasang patok. Perusahaan berencana memperlebar jalan desa untuk akses alat berat.",l:"media",src:["mgb2025gp2"]}],
+ ekspansi:[],
+ konflik:{ringkas:"Penolakan warga di kaki Gunung Gede Pangrango meluas, termasuk aksi kelompok perempuan.",l:"media",src:["mgb2025gp","mgb2026perempuan"],
+  kronologi:[{d:"Jan 2022",t:"Kementerian ESDM menawarkan WPSPE Cipanas.",l:"fakta",src:["esdm2022"]},{d:"Mei 2024",t:"Ramai video warga mencabut plang proyek di kawasan TNGGP.",l:"media",src:["bisnis2024"]},{d:"Jul 2025",t:"Ratusan warga mendatangi kantor Balai Besar TNGGP di Cibodas.",l:"media",src:["mgb2025gp"]},{d:"Akhir 2025",t:"Kelompok perempuan berdemo di Pendopo Bupati Cianjur.",l:"media",src:["mgb2026perempuan"]},{d:"Jan 2026",t:"Warga menghadang alat berat.",l:"media",src:["mgb2026gp"]}],
+  pihak:"Warga Desa Cipendawa, Sukatani, dan Galudra; PT DMGP; Kementerian ESDM; Balai Besar TNGGP; Pemkab Cianjur.",
+  isu:"Sumber air, lahan pertanian, risiko gempa, dan sosialisasi yang dinilai minim."},
+ dampak:[{t:"Warga khawatir aktivitas panas bumi memicu gempa di Sesar Cugenang.",l:"dugaan",src:["mgb2026gp"]},{t:"Kementerian ESDM menyatakan gempa Cianjur tidak tepat dikaitkan dengan kegiatan panas bumi di Cipanas.",l:"pemerintah",src:["esdmCipanas"]},{t:"Warga menyebut Gunung Gede Pangrango sebagai penyangga air bersih bagi sekitar 30 juta orang di Jabodetabek dan sekitarnya, dan khawatir sumber air tercemar.",l:"warga",d:"2025",src:["mgb2025gp"]}],
+ eko:{kawasan:"TN Gunung Gede Pangrango. Menurut Mongabay, 2.427 ha dari 3.180 ha WPSPE berada di kawasan konservasi TNGGP.",src:["mgb2026gp"],
+  tutupan:[{t:"Pengamat mengutip bahwa area eksplorasi hanya 0,02% dari luas TNGGP, berada di zona pemanfaatan, dan secara historis dipakai warga sebagai lahan.",l:"klaim",d:"2025",src:["kompas2025"]}],
+  satwa:[{t:"TNGGP adalah habitat macan tutul jawa, owa jawa, surili, lutung jawa, dan elang jawa.",l:"penelitian",d:"2022",src:["ipb2022"]}],
+  risiko:[{t:NA+" Belum ditemukan dokumen AMDAL atau kajian dampak biodiversitas yang dipublikasikan.",l:null}]},
+ catatan:null},
+
+25:{tipe:"WKP",lat:-6.7416,lng:106.648,akurasi:"Tepat untuk lokasi PLTP Salak menurut GEM; batas WKP lebih luas",
+ tahap:"Operasi",izin:"Beroperasi, izin rinci belum ditemukan",dev:"Star Energy Geothermal Salak (Barito Pacific)",
+ lokasi:"Kab. Bogor dan Kab. Sukabumi, Jawa Barat.",
+ kapRencana:[{t:"Ekspansi: Salak binary 16 MW dan Unit 7 berkapasitas 40 MW sedang dibangun (data per Desember 2024).",l:"klaim",src:["acen"]}],
+ kapOperasi:[{t:"377 MW, beroperasi komersial sejak 1997.",l:"klaim",src:["bisnis2022","acen"]}],
+ tahapTeks:"Operasi, dengan ekspansi yang sedang dibangun.",
+ izinItems:[{t:NA,l:null}],izinJenis:null,izinTahun:NA,izinUbah:[{t:"Kepemilikan beralih dari Chevron ke konsorsium Star Energy pada 2017.",l:"media",src:["bisnis2022"]}],
+ update:[{t:"Ekspansi binary dan Unit 7 masih dalam konstruksi per Desember 2024. Status 2026: "+NA,l:"klaim",src:["acen"]}],ekspansi:[{t:"Salak binary 16 MW dan Unit 7 40 MW.",l:"klaim",src:["acen"]}],
+ konflik:{ringkas:NA+" Mongabay pernah menerbitkan liputan tentang warga sekitar PLTP Gunung Salak, tetapi isinya belum diverifikasi untuk peta ini.",l:null,src:[],kronologi:[],pihak:null,isu:null},
+ dampak:[{t:NA,l:null}],
+ eko:{kawasan:"Gunung Halimun Salak (TN Gunung Halimun Salak) menurut data JATAM.",src:[],
+  tutupan:[{t:"Koridor Halimun–Salak seluas 4.206,18 ha menghubungkan hutan Gunung Halimun dan Gunung Salak.",l:"pemerintah",src:["antaraKor"]}],
+  satwa:[{t:"Owa jawa, elang jawa, dan macan tutul jawa adalah satwa dilindungi kunci di TNGHS.",l:"pemerintah",src:["antaraKor"]},{t:"Kepala Balai TNGHS menyatakan populasi ketiga satwa itu terancam akibat kerusakan habitat. Data macan tutul terakhir dari 2015 mencatat 58 individu.",l:"pemerintah",d:"Des 2025",src:["antara2025"]}],
+  risiko:[{t:"Penelitian memetakan habitat bersama ketiga spesies kunci, yang mencakup sebagian besar kawasan TNGHS.",l:"penelitian",src:["ipbTNGHS"]},{t:"Star Energy menyatakan mendukung restorasi koridor satwa Halimun–Salak.",l:"klaim",src:["bbgSE"]}]},
+ catatan:null},
+
+50:{tipe:"WKP",lat:0.69,lng:99.54,akurasi:"Perkiraan, Desa Sibanggor Julu",
+ tahap:"Operasi",izin:"Beroperasi, izin rinci belum ditemukan",dev:"PT Sorik Marapi Geothermal Power (KS Orka / Kaishan)",
+ lokasi:"Desa Sibanggor Julu, Kec. Puncak Sorik Marapi, Kab. Mandailing Natal, Sumatera Utara.",
+ kapRencana:[{t:NA,l:null}],
+ kapOperasi:[{t:"Sekitar 200 MW dari lima unit (45, 45, 50, 50, dan 33 MW). Unit 5 lolos uji kapasitas pada Desember 2024.",l:"klaim",src:["gemSM","tge2025sm"]}],
+ tahapTeks:"Operasi. Pengeboran dan pembukaan sumur masih berlangsung.",
+ izinItems:[{t:"Luas konsesi 62.900 ha, tersebar di 10 kecamatan dan 138 desa.",l:"media",d:"2024",src:["kata2024"]}],
+ izinJenis:NA,izinTahun:NA,
+ izinUbah:[{t:"Januari 2021: Kementerian ESDM menghentikan sementara aktivitas PLTP setelah paparan gas.",l:"fakta",src:["esdm2021"]},{t:"Juli 2025: Kaishan, melalui KS Orka, menguasai 100% saham PT SMGP.",l:"media",src:["tge2025sm"]}],
+ update:[{d:"Mei 2025",t:"Semburan lumpur dari pembukaan sumur baru diduga mengandung H2S.",l:"media",src:["mgb2025lumpur"]}],ekspansi:[],
+ konflik:{ringkas:"Insiden paparan gas H2S berulang hampir setiap tahun dan memakan korban jiwa.",l:"fakta",src:["esdm2021","mgb2024sm"],
+  kronologi:[{d:"2018",t:"Menurut warga, dua santri meninggal di kolam wellpad D.",l:"warga",src:["mgb2025derita"]},{d:"25 Jan 2021",t:"Saat sumur SM-T02 dibuka, lima warga meninggal, termasuk seorang ibu dan dua anak balita. Kementerian ESDM menghentikan sementara aktivitas PLTP.",l:"fakta",src:["esdm2021","mgb2021sm"]},{d:"Mar 2022",t:"Puluhan warga kembali diduga keracunan, dan Gubernur Sumut meminta pertanggungjawaban perusahaan.",l:"media",src:["mgb2022sm1"]},{d:"24 Apr 2022",t:"Kebocoran pipa membuat sekitar 21 warga dilarikan ke rumah sakit.",l:"media",src:["mgb2022sm2"]},{d:"16 Sep 2022",t:"Sekitar delapan warga adat Mandailing terpapar H2S.",l:"media",src:["mgb2022sm3"]},{d:"22 Feb 2024",t:"Saat aktivasi sumur V-01, lebih dari 100 warga keracunan dan 75 dirawat. JATAM mencatat lebih dari 134 korban.",l:"media",src:["kata2024","mgb2024sm","mgb2025derita"]}],
+  pihak:"Warga Sibanggor Julu dan Sibanggor Tonga, PT SMGP, Kementerian ESDM, Pemprov Sumut, kepolisian, JATAM.",
+  isu:"Keselamatan warga (paparan gas H2S), ganti rugi, dan penegakan hukum."},
+ dampak:[{t:"Kematian dan keracunan warga akibat paparan gas yang diduga H2S. Kejadian 2021 dikonfirmasi oleh Kementerian ESDM.",l:"fakta",src:["esdm2021"]},{t:"Pada insiden 2024, Kementerian ESDM menyebut H2S terpantau 0 ppm di wellpad dan pos perimeter, sementara investigasi belum selesai.",l:"pemerintah",src:["bisnis2024sm"]},{t:"Warga harus mengajukan permohonan lebih dulu untuk mendapat ganti rugi.",l:"warga",src:["mgb2025derita"]}],
+ eko:{kawasan:"TN Batang Gadis menurut data JATAM. Taman nasional ini ditetapkan pada 2004 dengan luas sekitar 108.000 ha dan mencakup massif Gunung Sorik Marapi.",src:["intlParks"],
+  tutupan:[{t:"Hutan dataran rendah dipterokarpa hingga hutan pegunungan dan vegetasi subalpin.",l:"media",src:["intlParks"]}],
+  satwa:[{t:"Harimau sumatera kerap muncul di desa sekitar TNBG. Perjumpaan pernah tercatat di Desa Sibanggor Jae.",l:"media",d:"2023",src:["mgb2023tiger"]},{t:"TNBG adalah salah satu habitat penting tapir asia di Sumatra.",l:"penelitian",d:"2023",src:["pmcTapir"]}],
+  risiko:[{t:NA+" Belum ditemukan kajian dampak operasi PLTP terhadap satwa TNBG.",l:null}]},
+ catatan:"Dugaan provinsi yang benar: Sumatera Utara. Tabel asli menulis Sumatera Barat."},
+
+52:{tipe:"WKP",lat:3.2266,lng:98.5004,akurasi:"Tepat untuk lokasi PLTP Sibayak menurut GEM",
+ tahap:"Operasi",izin:"Beroperasi, izin rinci belum ditemukan",dev:"PT Pertamina Geothermal Energy",
+ lokasi:"Jaranguda, Kab. Karo, Sumatera Utara.",
+ kapRencana:[{t:"PGE berencana menambah kapasitas. Rincian ada di berita berbayar Petromindo (Desember 2022) dan belum diverifikasi.",l:null}],
+ kapOperasi:[{t:"12 MW terpasang: satu unit monoblok 2 MW dan dua unit 5 MW.",l:"klaim",src:["pgeSib"]}],
+ tahapTeks:"Operasi. PLTP Sibayak disebut sebagai PLTP pertama di Pulau Sumatra.",
+ izinItems:[{t:NA,l:null}],izinJenis:null,izinTahun:NA,izinUbah:[],
+ update:[{t:NA,l:null}],ekspansi:[],
+ konflik:{ringkas:NA,l:null,src:[],kronologi:[],pihak:null,isu:null},
+ dampak:[{t:NA,l:null}],
+ eko:{kawasan:"TN Gunung Leuser menurut data JATAM.",src:[],
+  tutupan:[{t:NA,l:null}],satwa:[{t:NA,l:null}],risiko:[{t:NA,l:null}]},
+ catatan:null}
+};
+
+
+const BASE=[
+[1,"WKP Ulumbu","Taman Wisata Alam Ruteng","Flores",-8.668,120.389],
+[2,"WKP Sembalun","Gunung Rinjani","Lombok",-8.36,116.52],
+[3,"WKP Tabanan","Gunung Batukau","Bali",-8.28,115.15],
+[4,"Titik Potensi Panas Bumi Buyan - Bratan","Gunung Batukau","Bali",-8.245,115.12],
+[5,"Titik Potensi Panas Bumi Kintamani - Batur","Taman Wisata Gn Batur - Bukit Payang","Bali",-8.24,115.38],
+[6,"WKP Iyang Argopuro","Cagar Alam Sungai Kolbu Iyang Plateau","Jawa Timur",-7.97,113.57],
+[7,"Potensi Panas Bumi Argopuro","Cagar Alam Sungai Kolbu Iyang Plateau","Jawa Timur",-7.94,113.61],
+[8,"Panas Bumi Bromo - Tengger","Taman Nasional Bromo Tengger Semeru","Jawa Timur",-7.94,112.95],
+[9,"WKP Gunung Arjuno Welirang","Tahura Soeryo","Jawa Timur",-7.73,112.56],
+[10,"Potensi Panas Bumi Cangar","Tahura Soeryo","Jawa Timur",-7.745,112.525],
+[11,"Potensi Panas Bumi Gunung Arjuno-Welirang","Tahura Soeryo","Jawa Timur",-7.72,112.6],
+[12,"WKP Candi Umbul Telomoyo","Taman Nasional Gunung Merbabu","Jawa Tengah",-7.37,110.4],
+[13,"WKP Gunung Ciremai","Taman Nasional Gunung Ciremai","Jawa Barat",-6.925,108.455],
+[14,"Potensi Panas Bumi Cipacing","Gunung Masigit Kareumbi","Jawa Barat",-6.93,107.93],
+[15,"WKP Gunung Tampomas","Taman Wisata Alam Gunung Tampomas","Jawa Barat",-6.77,107.95],
+[16,"WKP Kamojang-Darajat","Cagar Alam Kawah Kamojang dan Taman Wisata Alam Gunung Papandayan","Jawa Barat",-7.145,107.795],
+[17,"Potensi Panas Bumi Gunung Masigit - Guntur","Cagar Alam Kawah Kamojang","Jawa Barat",-7.14,107.84],
+[18,"Potensi Panas Bumi Kamojang","Taman Wisata Alam Gunung Papandayan","Jawa Barat",-7.13,107.775],
+[19,"Potensi Panas Bumi Darajat","Taman Wisata Alam Gunung Papandayan","Jawa Barat",-7.22,107.73],
+[20,"Potensi Panas Bumi Gunung Telagabodas - Karaha","Taman Wisata Alam Telaga Bodas; Cagar Alam Telaga Bodas, Taman Wisata Alam Telaga Bodas","Jawa Barat",-7.21,108.07],
+[21,"WKP Karaha Cakrabuana","Taman Wisata Alam Telaga Bodas; Cagar Alam Telaga Bodas, Taman Wisata Alam Telaga Bodas","Jawa Barat",-7.15,108.08],
+[22,"WKP Pangalengan","Cagar Alam Gunung Tilu, Gunung Simpang","Jawa Barat",-7.19,107.62],
+[23,"WKP Cibuni","Cagar Alam Telaga Patengan","Jawa Barat",-7.16,107.38],
+[24,"WPSPE Cipanas","Taman Nasional Gn Gede Pangrango","Jawa Barat",-6.742,107.025],
+[25,"WKP Cibereum-Parabakti","Gunung Halimun Salak","Jawa Barat",-6.7416,106.648],
+[26,"Potensi Panas Bumi Kawah Ratu-Salak","Gunung Halimun Salak","Jawa Barat",-6.715,106.69],
+[27,"Potensi Panas Bumi Awi Bengkok","Gunung Halimun Salak","Jawa Barat",-6.745,106.6],
+[28,"WKP Cisolok Sukarame","Gunung Halimun Salak","Jawa Barat",-6.93,106.45],
+[29,"Potensi Panas Bumi Cisukarame","Gunung Halimun Salak","Jawa Barat",-6.915,106.475],
+[30,"WKP Gunung Endut","Gunung Halimun Salak","Jawa Barat",-6.63,106.33],
+[31,"Potensi Panas Bumi Gunung Endut","Gunung Halimun Salak","Jawa Barat",-6.645,106.355],
+[32,"WKP Kaldera Danau Banten","Tahura Banten dan CA Gunung Tukung Gede","Banten",-6.25,105.98],
+[33,"WKP Way Ratai","Tahura Wan Abdul Rahman","Lampung",-5.57,105.13],
+[34,"Potensi Panas Bumi Lempasing","Tahura Wan Abdul Rahman","Lampung",-5.48,105.2],
+[35,"WPSPE Sekincau Selatan","Taman Nasional Bukit Barisan Selatan","Lampung",-5.11,104.32],
+[36,"Potensi Panas Bumi Sekincau Barat","Taman Nasional Bukit Barisan Selatan","Lampung",-5.08,104.27],
+[37,"Potensi Panas Bumi Sekincau Timur - Becingut","Taman Nasional Bukit Barisan Selatan","Lampung",-5.065,104.36],
+[38,"Potensi Panas Bumi Purunan","Taman Nasional Bukit Barisan Selatan","Lampung",-5.19,104.31],
+[39,"Potensi Panas Bumi Suoh Kalibata - Suoh Antatai","Taman Nasional Bukit Barisan Selatan","Lampung",-5.25,104.27],
+[40,"WKP Kepahiang","Taman Wisata Alam Bukit Kaba","Bengkulu",-3.53,102.6],
+[41,"Potensi Panas Bumi Kepahiang - Gunung Kaba","Taman Wisata Alam Bukit Kaba","Bengkulu",-3.51,102.63],
+[42,"WKP Hulu Lais","Taman Nasional Kerinci Seblat","Bengkulu, Sumatera Selatan",-3.24,102.2],
+[43,"WPSPE Graho Nyabu","Taman Nasional Kerinci Seblat","(tidak tercantum sejajar di tabel)",-2.55,101.85],
+[44,"Potensi Panas Bumi Graho Nyabu","Taman Nasional Kerinci Seblat","Bengkulu, Jambi",-2.575,101.885],
+[45,"Potensi Panas Bumi Air Dikit","Taman Nasional Kerinci Seblat","Jambi",-2.7,101.6],
+[46,"WKP Sungai Penuh","Taman Nasional Kerinci Seblat","Jambi",-2.13,101.36],
+[47,"Potensi Panas Bumi Lempur - Kerinci","Taman Nasional Kerinci Seblat","Jambi",-2.27,101.48],
+[48,"WKP Liki Pinangawan Muaralaboh","Taman Nasional Kerinci Seblat","Jambi",-1.65,101.13],
+[49,"WPSPE Tandikat Singgalang","Singgalang Tandikat","Sumatera Barat",-0.4,100.33],
+[50,"WKP Sorik Marapi-Roburan-Sampuraga","Taman Nasional Batang Gadis","Sumatera Barat",0.69,99.54],
+[51,"WKP Gunung Sibual-Buali","Cagar Alam Sipirok, Dolok Sibual-buali","Sumatera Utara",1.56,99.25],
+[52,"WKP Gunung Sibayak-Gunung Sinabung","Taman Nasional Gunung Leuser","Sumatera Utara",3.2266,98.5004],
+[53,"Potensi Panas Bumi Gunung Kembar","Taman Nasional Gunung Leuser","Sumatera Utara",3.85,97.65],
+[54,"Potensi Panas Bumi Gunung Kafi","Taman Nasional Gunung Leuser","Aceh",3.75,97.8],
+[55,"Potensi Panas Bumi Dolok Perkirapan","Taman Nasional Gunung Leuser","Aceh",3.45,97.9],
+[56,"Potensi Panas Bumi Seulawa Agam","Tahura Cut Nya Dien","Aceh",5.45,95.66],
+[57,"WKP Seulawah Agam","Tahura Cut Nya Dien","Aceh",5.475,95.625],
+[58,"WKP Kotamubagu","Gunung Ambang","Aceh",0.76,124.41],
+[59,"Potensi Panas Bumi Pohuwato","Cagar Alam Panua","Sulawesi Utara",0.55,121.9],
+[60,"WKP Bora - Pulu","Taman Nasional Lore Lindu","Gorontalo",-1.05,119.98],
+[61,"Potensi Panas Bumi Kuala Rawa","Taman Nasional Lore Lindu","Sulawesi Tengah",-1.35,120.1],
+[62,"Potensi Panas Bumi Kadidia - Sapo","Taman Nasional Lore Lindu","Sulawesi Tengah",-1.45,120.03],
+[63,"Potensi Panas Bumi Loanti","Suaka Margasatwa Tanjung Peropa","Sulawesi Tengah",-4.3,122.65],
+[64,"Potensi Panas Bumi Mangolo","Taman Wisata Alam Mangolo","Sulawesi Tenggara",-4.05,121.6]
+];
+/* =====================================================================
+   KEHATI PER KAWASAN (bagian E) untuk lokasi yang belum diriset penuh.
+   Struktur: KEHATI[kode] = {nama, status:[...], tutupan:[...], satwa:[...], risiko:[...]}
+   KEHATI_MAP[no] = kode kawasan; KEHATI_EXTRA[no] = temuan khusus titik tersebut.
+   ===================================================================== */
+Object.assign(SOURCES,{
+ metro2025:["Macan Tutul, Pemangsa Puncak Tunggal yang Tersisa di Pulau Jawa","Metro TV","23 Jan 2025","https://www.metrotvnews.com/read/kELCzr1J-macan-tutul-pemangsa-puncak-tunggal-yang-tersisa-di-pulau-jawa"],
+ rep2021:["Elang Jawa Dilepasliarkan di TN Bromo Tengger Semeru","Republika","29 Okt 2021","https://news.republika.co.id/berita/r1qg3a384/elang-jawa-dilepasliarkan-di-tn-bromo-tengger-dan-semeru"],
+ mgb2016tnbts:["Macan Tutul Jawa Terekam Kamera Jebak di TNBTS","Mongabay Indonesia","15 Agu 2016","https://mongabay.co.id/2016/08/15/macan-tutul-jawa-terekam-kamera-jebak-di-tnbts/"],
+ ibaHyang:["Dataran Tinggi Hyang — Important Bird Area factsheet","BirdLife International","2024","https://datazone.birdlife.org/site/factsheet/dataran-tinggi-hyang-iba-indonesia/details"],
+ kompas2023sm:["Daftar Suaka Margasatwa di Jawa Timur","Kompas.com","23 Okt 2023","https://lestari.kompas.com/read/2023/10/23/150000486/daftar-suaka-margasatwa-di-jawa-timur?page=all"],
+ ugmMerak:["Populasi dan Habitat Merak Hijau Jawa di Padang Savana Sikasur, SM Dataran Tinggi Yang (skripsi)","Universitas Gadjah Mada","2021","https://etd.repository.ugm.ac.id/penelitian/detail/195194"],
+ metro2023arg:["Kawasan Suaka Margasatwa Gunung Argopuro Terbakar","Metro TV","27 Okt 2023","https://www.metrotvnews.com/read/NxGCz65d-kawasan-suaka-margasatwa-gunung-argopuro-terbakar"],
+ mgb2025bali:["Warga Protes Bangunan Wisata di Hutan Konservasi Bali","Mongabay Indonesia","19 Okt 2025","https://mongabay.co.id/2025/10/19/warga-protes-bangunan-wisata-di-hutan-konservasi-bali/"],
+ unescoBatur:["Batur UNESCO Global Geopark","UNESCO","diakses Des 2026","https://en.unesco.org/global-geoparks/batur"],
+ ugmMerbabu:["Kajian kesesuaian habitat elang jawa di TN Gunung Merbabu","Fakultas Biologi UGM","tanggal tidak tercantum","https://biologi.ugm.ac.id/?p=33886"],
+ jpnnMerbabu:["Kebakaran di Gunung Merbabu Mengancam Satwa Endemik","JPNN","tanggal tidak tercantum","https://www.jpnn.com/news/kebakaran-di-gunung-merbabu-mengancam-satwa-endemik"],
+ detik2023mb:["Bangkai Kijang hingga Monyet Ditemukan di Lokasi Kebakaran Gunung Merbabu","detikJateng","1 Nov 2023","https://www.detik.com/jateng/berita/d-7014093/bangkai-kijang-hingga-monyet-ditemukan-di-lokasi-kebakaran-gunung-merbabu"],
+ unySurili:["Model spasial habitat surili jawa di TN Gunung Merbabu","Geomedia (UNY)","tahun tidak tercantum di cuplikan","https://journal.uny.ac.id/index.php/geomedia/article/download/51818/18453/155140"],
+ mgb2022tbmk:["Dari Taman Buru Masigit Kareumbi untuk Hutan Jawa","Mongabay Indonesia","8 Okt 2022","https://mongabay.co.id/2022/10/08/dari-taman-buru-masigit-kareumbi-untuk-hutan-jawa/"],
+ detik2022tbmk:["11 Ekor Macan Tutul Jawa Huni Kawasan Kareumbi","detikJabar","14 Sep 2022","https://www.detik.com/jabar/berita/d-6290570/11-ekor-macan-tutul-jawa-huni-kawasan-kareumbi"],
+ prospectTbmk:["Inventarisasi Macan Tutul Jawa di Taman Buru Masigit Kareumbi","Jurnal ISRA (Prospect Publishing)","tahun tidak tercantum di cuplikan","https://prospectpublishing.id/ojs/index.php/isra/article/download/311/200/3206"],
+ ibaTampomas:["Gunung Tampomas — Important Bird Area factsheet","BirdLife International","2024","https://datazone.birdlife.org/site/factsheet/gunung-tampomas-iba-indonesia/text"],
+ wanamukti:["Sebaran dan Kelimpahan Kukang Jawa di TWA Gunung Tampomas","Wanamukti: Jurnal Penelitian Kehutanan","2019","https://garuda.kemdiktisaintek.go.id/documents/detail/2114938"],
+ mgb2018pap:["Pesona Gunung Papandayan yang Tidak Akan Terlupakan","Mongabay Indonesia","25 Feb 2018","https://mongabay.co.id/2018/02/25/pesona-gunung-papandayan-yang-tidak-akan-terlupakan/"],
+ gnfi2019pap:["Mengenal Flora dan Fauna di Guntur Papandayan","Good News From Indonesia","11 Mei 2019","https://www.goodnewsfromindonesia.id/2019/05/11/mengenal-flora-dan-fauna-di-guntur-papandayan"],
+ gvpTalaga:["Talagabodas (data Global Volcanism Program)","VolcanoDiscovery / Smithsonian GVP","diakses Des 2026","https://www.volcanodiscovery.com/talagabodas.html"],
+ uinTilu:["Bab I — kajian primata di Cagar Alam Gunung Tilu (UIN SGD)","UIN Sunan Gunung Djati","tahun tidak tercantum","https://etheses.uinsgd.ac.id/42156/4/4_bab1.pdf"],
+ mgb2017tilu:["Perambahan hingga Kurangnya Sinergi Stakeholder, Permasalahan Primata di Gunung Tilu","Mongabay Indonesia","26 Mei 2017","https://mongabay.co.id/2017/05/26/perambahan-hingga-kurangnya-sinergi-stakeholder-permasalahan-primata-di-gunung-tilu/"],
+ uinTilu2:["Bab I — kajian perburuan satwa di Cagar Alam Gunung Tilu (UIN SGD)","UIN Sunan Gunung Djati","tahun tidak tercantum","https://digilib.uinsgd.ac.id/124225/4/5_Bab1.pdf"],
+ mgb2025tukung:["Macan Kumbang Mangsa Ternak Warga Banten, Habitat Terganggu?","Mongabay Indonesia","30 Mar 2025","https://mongabay.co.id/2025/03/30/macan-kumbang-mangsa-ternak-warga-banten-habitat-terganggu/"],
+ dlhkBanten:["Perburuan Liar yang Terjadi di Kawasan Tahura Banten","DLHK Provinsi Banten","2020","https://dlhk.bantenprov.go.id/storage/dlhk/upload/article/2020/Perburuan_Liar_di_Kawasan_Tahura_Banten.pdf"],
+ mgb2020war:["Kemitraan Konservasi, Skema Pengelolaan Tahura Wan Abdul Rachman yang Dinanti","Mongabay Indonesia","22 Agu 2020","https://mongabay.co.id/2020/08/22/kemitraan-konservasi-skema-pengelolaan-tahura-wan-abdul-rachman-yang-dinanti/"],
+ sylva2015:["Perubahan Tutupan Hutan di Tahura Wan Abdul Rachman","Jurnal Sylva Lestari (Unila)","2015","https://garuda.kemdiktisaintek.go.id/documents/detail/2929519"],
+ mgb2020bbs:["Bukit Barisan Selatan, Situs Warisan Dunia yang Ada Badaknya","Mongabay Indonesia","20 Mei 2020","https://www.mongabay.co.id/2020/05/20/bukit-barisan-selatan-situs-warisan-dunia-yang-ada-badaknya/"],
+ mgb2026bbs:["Ketika Panas Bumi Cabik Hutan Warisan Dunia (kolaborasi Mongabay–Betahita)","Mongabay Indonesia","10 Sep 2026","https://mongabay.co.id/2026/09/10/ketika-panas-bumi-cabik-hutan-warisan-dunia/"],
+ mgb2016trhs:["Akankah Tiga Taman Nasional Situs Warisan Dunia Ini Keluar dari Status Bahaya?","Mongabay Indonesia","8 Des 2016","https://mongabay.co.id/2016/12/08/akankah-tiga-taman-nasional-situs-warisan-dunia-ini-keluar-dari-status-bahaya/"],
+ lip6kaba:["6 Fakta Menarik Gunung Kaba di Bengkulu","Liputan6","Apr 2025","https://www.liputan6.com/lifestyle/read/5988417/6-fakta-menarik-gunung-kaba-di-bengkulu-yang-punya-danau-di-ketinggian-1100-mdpl"],
+ rep2018kaba:["Raflesia Arnoldii Mekar di Rejang Lebong","Republika","4 Apr 2018","https://news.republika.co.id/berita/p6ltzi423/raflesia-arnoldii-mekar-di-rejang-lebong"],
+ antaraKaba:["BKSDA Bengkulu minta warga Rejang Lebong waspada kemunculan harimau","Antara Bengkulu","tanggal tidak tercantum di cuplikan","https://bengkulu.antaranews.com/berita/327690/bksda-bengkulu-minta-warga-rejang-lebong-waspada-kemunculan-harimau"],
+ antaraKaba2:["Dua ekor kukang dilepasliarkan di TWA Bukit Kaba","Antara","tanggal tidak tercantum di cuplikan","https://megapolitan.antaranews.com/berita/542973/dua-ekor-kukang-dilepas-liarkan-di-twa-bukit-kaba"],
+ mgb2016tnks:["Di TN Kerinci Seblat, Perburuan Harimau Sumatera Masih Terus Jadi Ancaman","Mongabay Indonesia","28 Okt 2016","https://mongabay.co.id/2016/10/28/di-tn-kerinci-seblat-perburuan-harimau-sumatera-masih-terus-jadi-ancaman/"],
+ antaraTnks:["Harimau Sumatera hadapi ancaman kepunahan","Antara","Jul 2024","https://sumut.antaranews.com/berita/580191/harimau-sumatera-hadapi-ancaman-kepunahan?page=all"],
+ ibaSinggalang:["Gunung Singgalang — Important Bird Area factsheet","BirdLife International","2003/2024","https://datazone.birdlife.org/site/factsheet/gunung-singgalang-iba-indonesia/text"],
+ kbaSinggalang:["Gunung Singgalang — Key Biodiversity Area factsheet","KBA Partnership","penilaian 2006","https://www.keybiodiversityareas.org/site/factsheet/15806/assessment"],
+ mgb2025tandikat:["Bencana dari Lanskap Harimau Sumatera","Mongabay Indonesia","2 Des 2025","https://mongabay.co.id/2025/12/02/bencana-dari-lanskap-harimau-sumatera/"],
+ nelitiSibual:["Identifikasi dan Pemetaan Pohon Sarang Orangutan di Penyangga CA Dolok Sibual-buali","Peronema Forestry Science Journal (neliti)","2015","https://media.neliti.com/media/publications/162083-ID-identifikasi-dan-pemetaan-pohon-sarang-o.pdf"],
+ mgb2019paya:["Kisah Paya, Potret Konflik Manusia dan Orangutan Tapanuli","Mongabay Indonesia","12 Des 2019","https://mongabay.co.id/2019/12/12/kisah-paya-potret-konflik-manusia-dan-orangutan-tapanuli/"],
+ rep2020tap:["Orangutan Tapanuli Dilepasliarkan di Dolok Sipirok","Republika","24 Nov 2020","https://news.republika.co.id/berita/qkb2cc414/orangutan-tapanuli-dilepasliarkan-di-dolok-sipirok"],
+ mgb2016tngl:["Lindungi Ekosistem Leuser dari Berbagai Kepentingan Jahil","Mongabay Indonesia","3 Nov 2016","https://mongabay.co.id/2016/11/03/lindungi-ekosistem-leuser-dari-berbagai-kepentingan-jahil/"],
+ mgb2016tngl2:["Masih Ada Potensi Geothermal di Tempat Lain, Mengapa TNGL yang Diganggu?","Mongabay Indonesia","21 Sep 2016","https://mongabay.co.id/2016/09/21/masih-ada-potensi-geothermal-di-tempat-lain-mengapa-tngl-yang-diganggu/"],
+ mgb2017kappi:["Foto Udara: Inilah Kappi, Hutan Mengagumkan di Zona Inti Leuser","Mongabay Indonesia","26 Mar 2017","https://mongabay.co.id/2017/03/26/foto-udara-inilah-kappi-hutan-mengagumkan-di-zona-inti-leuser/"],
+ mgb2026tngl:["Apakah Harimau Sumatera Baik-baik Saja di Hutan Leuser?","Mongabay Indonesia","18 Jun 2026","https://mongabay.co.id/2026/06/18/apakah-harimau-sumatera-baik-baik-saja-di-hutan-leuser/amp/"],
+ mgb2015tngl:["Menelusuri Jejak Para Penghuni Leuser","Mongabay Indonesia","4 Jul 2015","https://mongabay.co.id/2015/07/04/menelusuri-jejak-para-penghuni-leuser/"],
+ antaraSaree:["Saree Terancam Punah (Walhi Aceh soal Tahura Cut Nyak Dhien)","Antara","tanggal tidak tercantum di cuplikan","https://www.antaranews.com/berita/226714/saree-terancam-punah"],
+ mgb2019tpmi:["Rusak Berat, Hampir Setengah Tahura Pocut Meurah Intan Jadi Kebun","Mongabay Indonesia","20 Nov 2019","https://mongabay.co.id/2019/11/20/rusak-berat-hampir-setengah-tahura-pocut-meurah-intan-jadi-kebun/"],
+ biotik2025:["Degradasi habitat julang emas (Aceros undulatus) di Tahura Pocut Meurah Intan","Jurnal Biotik (UIN Ar-Raniry)","2025","https://jurnal.ar-raniry.ac.id/index.php/biotik/article/download/29488/pdf"],
+ brinAmbang:["Eksplorasi Jenis Burung di Kawasan Konservasi Cagar Alam Gunung Ambang","Widyariset (BRIN)","tahun tidak tercantum di cuplikan","https://ejournal.brin.go.id/widyariset/article/download/16426/12571/49704"],
+ sudiyono2014:["Evaluasi Tumbuhan dan Satwa Liar di Cagar Alam Gunung Ambang (Sudiyono)","Jurnal Wasian","2014","https://pub.kehutanan.unismuh.ac.id/index.php/wasian/article/download/22/24/47"],
+ unsratAmbang:["Inventarisasi Jenis Pohon pada Cagar Alam Gunung Ambang","Jurnal MIPA Unsrat","tahun tidak tercantum di cuplikan","https://media.neliti.com/media/publications/115760-ID-inventarisasi-jenis-pohon-pada-cagar-ala.pdf"],
+ mgb2013panua:["Cagar Alam Panua, Dulu Rumah Maleo Kini Istana Tambang dan Perkebunan","Mongabay Indonesia","9 Mar 2013","https://mongabay.co.id/2013/03/09/cagar-alam-panua-dulu-rumah-maleo-kini-istana-tambang-dan-perkebunan/"],
+ mgb2022panua:["Tambang Emas Ilegal Rusak Rumah Petani Hutan di Panua","Mongabay Indonesia","20 Sep 2022","https://mongabay.co.id/2022/09/20/tambang-emas-ilegal-rusak-rumah-petani-hutan-di-panua/"],
+ mgb2017panua:["Menjaga Kehidupan Burung Berarti Menyelamatkan Lingkungan","Mongabay Indonesia","24 Mei 2017","https://mongabay.co.id/2017/05/24/menjaga-kehidupan-burung-berarti-menyelamatkan-lingkungan-menurut-anda/"],
+ rri2026:["Delapan Burung Maleo Dilepasliarkan di Cagar Alam Panua","RRI Gorontalo","1 Agu 2026","https://rri.co.id/gorontalo/regional/2612414/delapan-burung-maleo-dilepasliarkan-di-cagar-alam-panua"],
+ kataLL:["Ekosipasi dari Taman Nasional Lore Lindu (opini)","Katadata","5 Nov 2025","https://katadata.co.id/amp/indepth/opini/690958db153aa/ekosipasi-dari-taman-nasional-lore-lindu/"],
+ mgb2014ll:["Mimpi buat Cagar Biosfer Lore Lindu","Mongabay Indonesia","9 Jul 2014","https://mongabay.co.id/2014/07/09/mimpi-buat-cagar-biosfer-lore-lindu/"],
+ ksdaeSultra:["Selayang Pandang 12 Kawasan Konservasi BKSDA Sulawesi Tenggara","BKSDA Sultra / KSDAE","2023","https://ksdae.menlhk.go.id/assets/publikasi/bu_2023-11-03publikasi132031.pdf"],
+ unisriPeropa:["Peningkatan Kapasitas Remaja Sadar Lingkungan sekitar SM Tanjung Peropa","SENADIMAS UNISRI","2019","https://ejurnal.unisri.ac.id/index.php/sndms/article/view/3271/2750"],
+ ipbPeropa:["Model Distribusi Spesies Anoa di Suaka Margasatwa Tanjung Peropa (tesis)","IPB University","tahun tidak tercantum di cuplikan","https://repository.ipb.ac.id/handle/123456789/170220"],
+ antaraPeropa:["Polhut BKSDA Sultra musnahkan 82 jerat liar dan selamatkan babi rusa","Antara Sultra","tanggal tidak tercantum di cuplikan","https://sultra.antaranews.com/berita/426909/polhut-bksda-sulawesi-tenggara-musnahkan-82-jerat-liar-dan-selamatkan-babi-rusa"],
+ unmulMangolo:["Keanekaragaman Jenis Capung di Kawasan TWA Mangolo","Bioprospek (Universitas Mulawarman)","Des 2025","https://jurnal.fmipa.unmul.ac.id/index.php/bioprospek/article/download/1732/765/5214"],
+ ibaMekongga:["Mekongga — Important Bird Area factsheet","BirdLife International","diakses Des 2026","https://datazone.birdlife.org/site/factsheet/mekongga-iba-indonesia/details"]
+});
+
+const NOGEO="Belum ditemukan kajian dampak kegiatan panas bumi terhadap satwa di kawasan ini.";
+const KEHATI={
+ batukau:{nama:"Cagar Alam Batukahu / kawasan Bedugul",
+  status:[{t:"Cagar Alam Batukahu I–III ditetapkan pada 1974 dengan kategori IUCN Ia (perlindungan ketat).",l:"fakta",src:["ibaBatukaru"]}],
+  tutupan:[{t:"Hutan gunung dengan tiga danau, yaitu Beratan, Buyan, dan Tamblingan, yang menjadi sumber air penting warga.",l:"media",d:"2021",src:["mgb2021bed"]}],
+  satwa:[{t:"Sedikitnya 56 jenis burung tercatat, delapan di antaranya dilindungi.",l:"penelitian",src:["unudBurung"]}],
+  risiko:[{t:NOGEO,l:null}]},
+ batur:{nama:"TWA Gunung Batur – Bukit Payang",
+  status:[{t:"Luas TWA Gunung Batur Bukit Payang 2.075 ha, dikelola BKSDA Bali.",l:"media",d:"2025",src:["mgb2025bali"]},{t:"Kawasannya termasuk dalam UNESCO Global Geopark Batur.",l:"fakta",src:["unescoBatur"]}],
+  tutupan:[{t:NA,l:null}],
+  satwa:[{t:NA+" Belum ditemukan inventarisasi satwa khusus untuk TWA ini.",l:null}],
+  risiko:[{t:"Konteks: hutan konservasi di Kintamani kembali dirambah untuk usaha wisata. Kasusnya terjadi di TWA Panelokan, yang bersebelahan.",l:"media",d:"2025",src:["mgb2025bali"]},{t:NOGEO,l:null}]},
+ iyang:{nama:"CA Sungai Kolbu Iyang Plateau / SM Dataran Tinggi Yang",
+  status:[{t:"CA Sungai Kolbu ditetapkan pada 1919. Suaka Margasatwa Dataran Tinggi Yang ditetapkan pada 1962 dan meliputi sekitar 24% IBA Dataran Tinggi Hyang.",l:"fakta",src:["ibaHyang"]},{t:"SM Dataran Tinggi Yang seluas 14.177 ha, mencakup Kab. Probolinggo, Situbondo, Bondowoso, dan Jember.",l:"media",src:["kompas2023sm"]}],
+  tutupan:[{t:"Ekosistemnya terdiri atas hutan hujan tropis, hutan cemara, sabana, serta rawa atau danau.",l:"media",d:"2023",src:["kompas2023sm"]}],
+  satwa:[{t:"Tercatat rusa timor, kijang, kucing hutan, lutung jawa, merak, dan elang.",l:"media",src:["kompas2023sm"]},{t:"Populasi merak hijau jawa di Sabana Sikasur diperkirakan 30 individu.",l:"penelitian",d:"2021",src:["ugmMerak"]}],
+  risiko:[{t:"Oktober 2023: kebakaran di lereng Argopuro membuat BKSDA Jatim menutup kawasan untuk pendakian.",l:"pemerintah",src:["metro2023arg"]},{t:NOGEO,l:null}]},
+ bromo:{nama:"TN Bromo Tengger Semeru",
+  status:[{t:"Taman nasional di bawah Balai Besar TNBTS.",l:"fakta",src:["metro2025"]}],
+  tutupan:[{t:NA,l:null}],
+  satwa:[{t:"Populasi macan tutul jawa di TNBTS diperkirakan 24 ekor, menurut pemantauan kamera sejak 2013.",l:"pemerintah",d:"Jan 2025",src:["metro2025"]},{t:"Kamera jebak juga merekam kijang, ayam hutan, dan berbagai burung.",l:"media",d:"2016",src:["mgb2016tnbts"]},{t:"Elang jawa dilepasliarkan di kawasan ini pada 2021.",l:"pemerintah",src:["rep2021"]}],
+  risiko:[{t:"Pengelola mengkhawatirkan desakan terhadap habitat macan tutul dan perburuan.",l:"media",src:["mgb2016tnbts"]},{t:NOGEO,l:null}]},
+ soerjo:{nama:"Tahura R. Soerjo",
+  status:[{t:"Taman hutan raya yang mencakup hutan lindung Gunung Anjasmoro dan sekitarnya, dikelola UPT Tahura Pemprov Jawa Timur.",l:"pemerintah",src:["mgb2026lutung"]}],
+  tutupan:[{t:"Hutan kering primer dan sekunder dengan tajuk yang relatif terjaga.",l:"pemerintah",d:"2026",src:["mgb2026lutung"]}],
+  satwa:[{t:"Tercatat elang jawa, rusa, dan macan tutul.",l:"media",d:"2019",src:["mgb2019soerjo"]},{t:"Lutung jawa masih memakai hampir seluruh blok hutan yang bertutupan baik.",l:"pemerintah",d:"2026",src:["mgb2026lutung"]}],
+  risiko:[{t:"Fragmentasi hutan, sekecil apa pun, dapat berdampak besar pada kelompok lutung jawa.",l:"pemerintah",d:"2026",src:["mgb2026lutung"]},{t:"Kebakaran rutin terjadi dan perburuan menekan satwa.",l:"media",src:["mgb2019soerjo"]}]},
+ merbabu:{nama:"TN Gunung Merbabu",
+  status:[{t:"Luasnya 5.820,49 ha, meliputi Kab. Magelang, Semarang, dan Boyolali.",l:"media",d:"2023",src:["kompasTN"]}],
+  tutupan:[{t:"Habitat surili jawa di TNGMb berkurang 1.037 ha antara 2001 dan 2013.",l:"penelitian",src:["unySurili"]}],
+  satwa:[{t:"Habitat rek-rekan (surili jawa), lutung, dan elang jawa. Wilayah Ampel menjadi lokasi pengamatan elang jawa.",l:"pemerintah",src:["jpnnMerbabu"]},{t:"Pemodelan menunjukkan 178,42 ha habitat yang sesuai untuk elang jawa, terkonsentrasi di Ampel dan Selo.",l:"penelitian",src:["ugmMerbabu"]}],
+  risiko:[{t:"Kebakaran hutan 2023 mematikan kijang dan monyet.",l:"pemerintah",src:["detik2023mb"]},{t:NOGEO,l:null}]},
+ kareumbi:{nama:"Taman Buru Gunung Masigit Kareumbi",
+  status:[{t:"Taman buru seluas sekitar 12.420 ha di Kab. Bandung, Sumedang, dan Garut. Dikelola BBKSDA Jabar bersama Yayasan Wanadri dan belum dibuka untuk perburuan.",l:"media",d:"2022",src:["mgb2022tbmk"]}],
+  tutupan:[{t:"Bentuk kawasannya menjari dan dikelilingi 48 desa tanpa zona penyangga.",l:"penelitian",src:["prospectTbmk"]}],
+  satwa:[{t:"Tercatat 114 jenis burung, termasuk elang jawa. Kawasan ini juga habitat macan tutul jawa.",l:"media",src:["mgb2022tbmk"]},{t:"BBKSDA Jabar mencatat sedikitnya 11 macan tutul jawa.",l:"pemerintah",d:"Sep 2022",src:["detik2022tbmk"]}],
+  risiko:[{t:"Macan tutul berkonflik dengan warga. Pada 2022, tiga warga Desa Tegalmanggung terluka.",l:"media",src:["detik2022tbmk"]},{t:NOGEO,l:null}]},
+ tampomas:{nama:"TWA Gunung Tampomas",
+  status:[{t:"TWA seluas 1.250 ha, sama dengan luas IBA Gunung Tampomas.",l:"fakta",src:["ibaTampomas"]}],
+  tutupan:[{t:"Hutan, dengan detail habitat belum tercatat.",l:"fakta",src:["ibaTampomas"]}],
+  satwa:[{t:"Lutung jawa (Trachypithecus auratus) tercatat sebagai fauna penting.",l:"fakta",src:["ibaTampomas"]},{t:"Kukang jawa (Nycticebus javanicus) menjadi objek kajian sebaran di TWA ini.",l:"penelitian",d:"2019",src:["wanamukti"]}],
+  risiko:[{t:NOGEO,l:null}]},
+ kamojang:{nama:"CA Kawah Kamojang (sebagian TWA sejak 2018)",
+  status:[{t:"SK.25/MENLHK/SETJEN/PLA.2/1/2018 mengubah ±2.391 ha CA Kamojang menjadi TWA.",l:"fakta",src:["cnn2019"]}],
+  tutupan:[{t:"Kawasan menghadapi tekanan penggembalaan, perambahan, pencurian kayu, dan perburuan.",l:"pemerintah",src:["mgb2019kam"]}],
+  satwa:[{t:"Elang jawa dan macan tutul jawa hidup di Kamojang, bersama flora jamuju, puspa, dan pasang.",l:"media",d:"2019",src:["mgb2019kam"]}],
+  risiko:[{t:"Walhi Jabar menilai penurunan status kawasan berdampak pada degradasi hulu DAS Cimanuk dan Citarum.",l:"dugaan",src:["mgb2019klhk"]},{t:"Penelitian UGM membandingkan komunitas burung di lokasi terdampak PLTP dengan lokasi referensi.",l:"penelitian",src:["ugmKam"]}]},
+ papandayan:{nama:"TWA / CA Gunung Papandayan (KPHK Guntur–Papandayan)",
+  status:[{t:"Menurut SK Menhut 226/Kpts-II/1990, CA Papandayan seluas 6.807 ha dan TWA 225 ha. Sebagian CA (±1.991 ha) berubah menjadi TWA pada 2018.",l:"fakta",src:["mgb2018pap","cnn2019"]}],
+  tutupan:[{t:NA,l:null}],
+  satwa:[{t:"Lanskap Guntur–Papandayan dihuni owa jawa, surili, elang jawa, macan tutul jawa, dan kukang jawa. Sekitar 10 macan tutul pernah terdeteksi.",l:"media",d:"2019",src:["gnfi2019pap"]},{t:"Trenggiling, kijang, dan surili juga tercatat di Papandayan.",l:"media",d:"2018",src:["mgb2018pap"]}],
+  risiko:[{t:NOGEO,l:null}]},
+ telagabodas:{nama:"CA & TWA Telaga Bodas",
+  status:[{t:"Cagar alam dan taman wisata alam di sekitar Gunung Talagabodas, Kab. Garut, menurut data JATAM. SK dan luasnya: "+NA,l:null}],
+  tutupan:[{t:"Fumarol Kawah Karaha, sekitar 9 km di utara danau kawah, dianggap bagian dari sistem panas bumi yang sama.",l:"fakta",src:["gvpTalaga"]}],
+  satwa:[{t:NA+" Belum ditemukan inventarisasi satwa khusus untuk CA/TWA Telaga Bodas.",l:null}],
+  risiko:[{t:NOGEO,l:null}]},
+ tilu:{nama:"CA Gunung Tilu (dan CA Gunung Simpang)",
+  status:[{t:"CA Gunung Tilu ditetapkan lewat SK.1873/Menhut-VII/KUH/2014 seluas 7.479,8 ha di Kab. Bandung (Pasirjambu, Pangalengan) dan sebagian kecil Garut. Data CA Gunung Simpang: "+NA,l:"penelitian",src:["uinTilu"]}],
+  tutupan:[{t:"Ekosistem hutan hujan dataran tinggi.",l:"penelitian",src:["uinTilu"]}],
+  satwa:[{t:"Habitat owa jawa, macan kumbang, surili, lutung jawa, kijang, dan kancil.",l:"penelitian",src:["uinTilu"]},{t:"Diperkirakan ada sekitar 59 owa jawa (43 liar dan 16 hasil lepas liar) serta 20 kelompok surili.",l:"media",d:"2017",src:["mgb2017tilu"]}],
+  risiko:[{t:"Perambahan dan perburuan satwa masih terjadi.",l:"penelitian",src:["uinTilu2","mgb2017tilu"]},{t:NOGEO,l:null}]},
+ patengan:{nama:"CA Telaga Patengan",
+  status:[{t:"Cagar Alam Patengan I–II dan TWA Telaga Patengan dikelola BBKSDA Jawa Barat. Luasnya: "+NA,l:null}],
+  tutupan:[{t:NA,l:null}],satwa:[{t:NA,l:null}],risiko:[{t:NOGEO,l:null}]},
+ tnghs:{nama:"TN Gunung Halimun Salak",
+  status:[{t:"Taman nasional yang memuat koridor Halimun–Salak seluas 4.206,18 ha.",l:"pemerintah",src:["antaraKor"]}],
+  tutupan:[{t:"Sekitar 55,84% luas kawasan merupakan habitat bersama tiga spesies kunci.",l:"penelitian",src:["ipbTNGHS"]}],
+  satwa:[{t:"Owa jawa, elang jawa, dan macan tutul jawa adalah satwa dilindungi endemik kunci di TNGHS.",l:"pemerintah",src:["antaraKor"]}],
+  risiko:[{t:"Kepala Balai TNGHS menyatakan populasi ketiga satwa itu terancam akibat kerusakan habitat.",l:"pemerintah",d:"Des 2025",src:["antara2025"]},{t:NOGEO,l:null}]},
+ tukung:{nama:"Tahura Banten & CA Gunung Tukung Gede",
+  status:[{t:"CA Gunung Tukung Gede seluas 1.519,50 ha.",l:"media",d:"2025",src:["mgb2025tukung"]}],
+  tutupan:[{t:"Hutan CA Gunung Tukung Gede dinilai dalam kondisi baik.",l:"pemerintah",d:"2025",src:["mgb2025tukung"]}],
+  satwa:[{t:"Kamera jebak mendeteksi sekitar 10 macan kumbang dewasa.",l:"pemerintah",d:"2025",src:["mgb2025tukung"]}],
+  risiko:[{t:"Kawasan diduga mendekati batas daya tampung. Macan kumbang memangsa ternak warga.",l:"media",d:"2025",src:["mgb2025tukung"]},{t:"Perburuan liar tercatat di Tahura Banten.",l:"pemerintah",d:"2020",src:["dlhkBanten"]},{t:NOGEO,l:null}]},
+ war:{nama:"Tahura Wan Abdul Rachman",
+  status:[{t:"Kawasan konservasi seluas 22.244 ha (Register 19), Kab. Pesawaran, Lampung, dengan skema kemitraan konservasi bagi petani penggarap lama.",l:"media",d:"2020",src:["mgb2020war"]}],
+  tutupan:[{t:"Tutupan hutan sebesar 40,9% pada 1994, turun menjadi 24,4% pada 2000, lalu naik kembali ke 40,2% pada 2014.",l:"penelitian",d:"2015",src:["sylva2015"]}],
+  satwa:[{t:NA+" Belum ditemukan inventarisasi satwa dilindungi yang dapat dikutip.",l:null}],
+  risiko:[{t:"Penguasaan lahan disebut sebagai ancaman serius terhadap tutupan hutan.",l:"penelitian",src:["sylva2015"]},{t:NOGEO,l:null}]},
+ tnbbs:{nama:"TN Bukit Barisan Selatan",
+  status:[{t:"Luasnya sekitar 355.511 ha, dari Lampung hingga Bengkulu. Termasuk Situs Warisan Dunia Hutan Hujan Tropis Sumatra (TRHS) yang berstatus dalam bahaya.",l:"media",src:["mgb2020bbs","mgb2016trhs"]}],
+  tutupan:[{t:NA,l:null}],
+  satwa:[{t:"Habitat gajah sumatera, harimau sumatera, badak sumatera, dan Rafflesia arnoldii.",l:"media",d:"2020",src:["mgb2020bbs"]}],
+  risiko:[{t:"Pembukaan hutan dan perburuan mengganggu pemulihan populasi badak dan harimau.",l:"media",src:["mgb2020bbs"]}]},
+ kaba:{nama:"TWA Bukit Kaba",
+  status:[{t:"Dulu berstatus cagar alam untuk melindungi Rafflesia arnoldii, kini menjadi TWA. Liputan6 menyebut luasnya 13.490 ha.",l:"media",d:"2025",src:["lip6kaba"]}],
+  tutupan:[{t:"BKSDA menilai ekosistemnya relatif terjaga dengan pakan memadai, sehingga dipakai untuk pelepasliaran kukang.",l:"pemerintah",src:["antaraKaba2"]}],
+  satwa:[{t:"Rafflesia arnoldii mekar di dalam TWA. Temuan ini tercatat pada 1990 dan 2018.",l:"pemerintah",src:["rep2018kaba"]},{t:"Jejak yang diduga harimau sumatera ditemukan di desa penyangga TWA.",l:"pemerintah",src:["antaraKaba"]}],
+  risiko:[{t:"Rafflesia ditemukan tumbuh di lahan kebun warga yang berada di dalam kawasan.",l:"media",d:"2018",src:["rep2018kaba"]},{t:NOGEO,l:null}]},
+ tnks:{nama:"TN Kerinci Seblat",
+  status:[{t:"Luasnya sekitar 1,37 juta ha di empat provinsi. Bagian dari Situs Warisan Dunia TRHS.",l:"media",src:["mgb2016tnks","mgb2016trhs"]}],
+  tutupan:[{t:NA,l:null}],
+  satwa:[{t:"Habitat harimau sumatera, macan dahan, tapir, kucing emas, dan kambing hutan.",l:"media",d:"2016",src:["mgb2016tnks"]},{t:"Kepala BB TNKS memperkirakan harimau tersisa 130–140 ekor, sekitar 35–40 di antaranya di wilayah Bengkulu. Kawasan ini juga menjadi habitat beruang madu dan sekitar 370 jenis burung.",l:"pemerintah",d:"Jul 2024",src:["antaraTnks"]}],
+  risiko:[{t:"Perburuan harimau berlangsung puluhan tahun, ditambah pembukaan lahan dan penebangan.",l:"media",src:["antaraTnks","mgb2016tnks"]},{t:NOGEO,l:null}]},
+ singgalang:{nama:"Gunung Singgalang – Tandikat (hutan lindung)",
+  status:[{t:"Hutan lindung untuk daerah tangkapan air. Seluas 9.659 ha pernah diusulkan menjadi cagar alam.",l:"fakta",src:["ibaSinggalang"]}],
+  tutupan:[{t:"Hutan pegunungan bawah dan atas.",l:"fakta",src:["ibaSinggalang"]}],
+  satwa:[{t:"KBA mencatat tokhtor sumatera (Carpococcyx viridis, Kritis), elang wallace (VU), paok sumatera (VU), dan cecurut beccari (EN).",l:"fakta",src:["kbaSinggalang"]},{t:"Lanskap sekitar Tandikat–Singgalang merupakan habitat atau koridor harimau sumatera.",l:"media",d:"Des 2025",src:["mgb2025tandikat"]}],
+  risiko:[{t:"Ancaman yang tercatat: pengambilan kayu bakar dan pembukaan hutan untuk kebun.",l:"fakta",src:["ibaSinggalang"]},{t:"Kerusakan hutan di lanskap ini dikaitkan dengan bencana hidrometeorologi November 2025.",l:"dugaan",src:["mgb2025tandikat"]},{t:NOGEO,l:null}]},
+ sibual:{nama:"CA Dolok Sipirok / CA Dolok Sibual-buali",
+  status:[{t:"CA Dolok Sibual-buali ditetapkan lewat SK Mentan 215/Kpts/Um/4/1982 seluas sekitar 5.000 ha.",l:"penelitian",src:["nelitiSibual","mgb2019paya"]}],
+  tutupan:[{t:"Bagian dari lanskap hutan Batang Toru.",l:"media",src:["rep2020tap"]}],
+  satwa:[{t:"Habitat orangutan tapanuli. Populasi di SA Lubuk Raya dan CA Dolok Sibual-buali, yang terpisah dari Blok Barat, kurang dari 50 individu.",l:"pemerintah",d:"2020",src:["rep2020tap"]},{t:"Kepadatan orangutan di CA Dolok Sibual-buali tergolong rendah.",l:"pemerintah",d:"2019",src:["mgb2019paya"]}],
+  risiko:[{t:"Habitat orangutan di kawasan ini terpisah-pisah oleh jalan raya, dan konflik orangutan dengan manusia tercatat.",l:"media",src:["mgb2019paya"]},{t:NOGEO,l:null}]},
+ tngl:{nama:"TN Gunung Leuser",
+  status:[{t:"Taman nasional yang termasuk cagar biosfer, ASEAN Heritage Park, dan Situs Warisan Dunia TRHS.",l:"media",src:["mgb2016tngl","mgb2016trhs"]}],
+  tutupan:[{t:NA,l:null}],
+  satwa:[{t:"Satu-satunya habitat bersama orangutan, harimau, gajah, dan badak sumatera, keempatnya berstatus Kritis (CR).",l:"media",d:"Jun 2026",src:["mgb2026tngl"]},{t:"Pemantauan BBTNGL mencatat sekitar 160 gajah, 6.000 orangutan, 12 badak teridentifikasi, dan sekitar 100 harimau.",l:"pemerintah",d:"2015",src:["mgb2015tngl"]}],
+  risiko:[{t:NOGEO,l:null}]},
+ seulawah:{nama:"Tahura Cut Nyak Dhien / Pocut Meurah Intan (Seulawah Agam)",
+  status:[{t:"Ditetapkan lewat SK Menhut 1/Kpts-II/1998 seluas 6.220 ha di Saree, Aceh Besar.",l:"media",src:["antaraSaree"]}],
+  tutupan:[{t:"Walhi Aceh menyebut hampir 50% kawasan rusak, antara lain menjadi kebun dan lokasi wisata.",l:"warga",src:["antaraSaree"]},{t:"Hampir setengah tahura disebut telah menjadi kebun.",l:"media",d:"2019",src:["mgb2019tpmi"]}],
+  satwa:[{t:"Habitat julang emas (Aceros undulatus), dengan tingkat kerusakan habitat yang dinilai sangat tinggi.",l:"penelitian",d:"2025",src:["biotik2025"]}],
+  risiko:[{t:"Ancaman yang tercatat: pembalakan liar, kebakaran, dan konversi menjadi kebun.",l:"media",src:["mgb2019tpmi"]},{t:NOGEO,l:null}]},
+ ambang:{nama:"CA Gunung Ambang",
+  status:[{t:"Cagar alam di perbatasan Bolaang Mongondow dan Minahasa Selatan, Sulawesi Utara.",l:"penelitian",src:["unsratAmbang"]}],
+  tutupan:[{t:NA,l:null}],
+  satwa:[{t:"Tercatat anoa, monyet hitam sulawesi (Macaca nigra), kuskus, tarsius, dan berbagai burung endemik.",l:"penelitian",src:["brinAmbang"]},{t:"Jejak babirusa sulawesi juga tercatat.",l:"penelitian",d:"2014",src:["sudiyono2014"]}],
+  risiko:[{t:"Masalah yang tercatat: pembalakan liar, okupasi lahan untuk pertanian, dan perburuan satwa endemik.",l:"penelitian",src:["unsratAmbang"]},{t:NOGEO,l:null}]},
+ panua:{nama:"CA Panua",
+  status:[{t:"Luasnya menyusut dari 45.575 ha (SK Menhut 471/Kpts-II/1992) menjadi 36.575 ha melalui perubahan RTRW pada 2010.",l:"media",d:"2013",src:["mgb2013panua"]}],
+  tutupan:[{t:"Hutan dataran rendah hingga perbukitan dengan garis pantai.",l:"media",src:["mgb2022panua"]}],
+  satwa:[{t:"Habitat penting maleo. Panua berarti maleo dalam bahasa Gorontalo. Pelepasliaran maleo masih dilakukan pada 2026.",l:"media",src:["mgb2013panua","rri2026"]},{t:"Kawasan ini juga dihuni julang sulawesi, babirusa, anoa, tarsius, dan beberapa jenis penyu.",l:"media",d:"2017",src:["mgb2017panua"]}],
+  risiko:[{t:"Tambang emas ilegal masuk ke Gunung Langge di dalam cagar alam dan merusak habitat julang sulawesi.",l:"pemerintah",d:"2022",src:["mgb2022panua"]},{t:NOGEO,l:null}]},
+ lorelindu:{nama:"TN Lore Lindu",
+  status:[{t:"Luasnya 214.984 ha. Lanskap Lore Lindu merupakan cagar biosfer UNESCO, dan TN ini menjadi zona intinya.",l:"media",src:["kataLL","mgb2014ll"]}],
+  tutupan:[{t:"Lebih dari 93% tutupan hutan masih terjaga. Bukaan lahan sekitar 6,7%.",l:"media",d:"Nov 2025",src:["kataLL"]}],
+  satwa:[{t:"Lebih dari separuh satwanya endemik Sulawesi, termasuk kera tonkean, babirusa, tarsius, kuskus, maleo, dan ikan endemik Danau Lindu.",l:"media",d:"2014",src:["mgb2014ll"]}],
+  risiko:[{t:"Ada indikasi pencemaran merkuri pada air bersih, serta ancaman terhadap anoa, tarsius, dan maleo.",l:"media",d:"2025",src:["kataLL"]},{t:NOGEO,l:null}]},
+ peropa:{nama:"SM Tanjung Peropa",
+  status:[{t:"Ditetapkan lewat SK Menhut 393/Kpts-VII/1986. Luasnya 38.937 ha di Kab. Konawe Selatan.",l:"fakta",src:["unisriPeropa","ksdaeSultra"]}],
+  tutupan:[{t:NA,l:null}],
+  satwa:[{t:"Habitat anoa (Bubalus spp.), yang berupa petak habitat terisolasi oleh wilayah manusia.",l:"penelitian",src:["ipbPeropa"]},{t:"Babirusa juga tercatat di kawasan ini.",l:"pemerintah",src:["antaraPeropa"]}],
+  risiko:[{t:"Polhut BKSDA Sultra memusnahkan 82 jerat liar di kawasan ini.",l:"pemerintah",src:["antaraPeropa"]},{t:NOGEO,l:null}]},
+ mangolo:{nama:"TWA Mangolo",
+  status:[{t:"Taman wisata alam di Kab. Kolaka yang dikelola BKSDA Sultra.",l:"fakta",src:["ksdaeSultra"]},{t:"Sekitar 1% IBA Mekongga beririsan dengan TWA Mangolo.",l:"fakta",src:["ibaMekongga"]}],
+  tutupan:[{t:"Kawasan masih relatif alami.",l:"penelitian",d:"2025",src:["unmulMangolo"]}],
+  satwa:[{t:"Data satwa dilindungi: "+NA+" Kajian yang tersedia hanya soal keanekaragaman capung.",l:null}],
+  risiko:[{t:NOGEO,l:null}]}
+};
+SOURCES.kompasTN=["Daftar Taman Nasional di Pulau Jawa","Kompas.com","21 Mei 2023","https://lestari.kompas.com/read/2023/05/21/140000186/daftar-taman-nasional-di-pulau-jawa?page=2"];
+
+const KEHATI_MAP={4:"batukau",5:"batur",6:"iyang",7:"iyang",8:"bromo",10:"soerjo",11:"soerjo",12:"merbabu",14:"kareumbi",15:"tampomas",
+ 17:"kamojang",18:"papandayan",19:"papandayan",20:"telagabodas",21:"telagabodas",22:"tilu",23:"patengan",26:"tnghs",27:"tnghs",28:"tnghs",29:"tnghs",30:"tnghs",31:"tnghs",
+ 32:"tukung",33:"war",34:"war",35:"tnbbs",36:"tnbbs",37:"tnbbs",38:"tnbbs",39:"tnbbs",40:"kaba",41:"kaba",42:"tnks",43:"tnks",44:"tnks",45:"tnks",46:"tnks",47:"tnks",48:"tnks",
+ 49:"singgalang",51:"sibual",53:"tngl",54:"tngl",55:"tngl",56:"seulawah",57:"seulawah",58:"ambang",59:"panua",60:"lorelindu",61:"lorelindu",62:"lorelindu",63:"peropa",64:"mangolo"};
+
+/* Temuan yang khusus terkait titik tertentu */
+const SEKINCAU=[{t:"Sebuah proyek panas bumi di dalam TNBBS membangun jalan industri selebar 16 m sepanjang sekitar 10 km, mulai dari Desa Sri Menanti, Kec. Sekincau. Ujungnya berupa dua kolam besar dan bangunan yang diduga lokasi pengeboran. Overlay peta zonasi 2021 menempatkannya di zona rehabilitasi. Nama proyek dan perusahaan tidak disebut dalam liputan, dan kaitannya dengan titik ini belum diverifikasi.",l:"media",d:"Agu–Sep 2026",src:["mgb2026bbs"]}];
+const KEHATI_EXTRA={
+ 35:SEKINCAU,36:SEKINCAU,37:SEKINCAU,
+ 53:[{t:"Kappi atau Gunung Kembar berada di zona inti TNGL. Pada 2016, Pemerintah Aceh meminta revisi zona inti seluas 18.110 ha menjadi zona pemanfaatan dan izin eksplorasi untuk PT Hitay Panas Energy.",l:"media",d:"2016",src:["mgb2016tngl"]},{t:"Area potensi satu unit panas bumi di Gunung Kembar sekitar 7.766 ha. Lahan yang akan dimanfaatkan perusahaan sekitar 50–100 ha.",l:"pemerintah",d:"2016",src:["mgb2016tngl2"]},{t:"Kappi kaya sumber mineral yang dibutuhkan satwa liar, termasuk gajah, badak, harimau, dan orangutan. Organisasi konservasi menolak perubahan zonasi.",l:"warga",d:"2017",src:["mgb2017kappi"]},{t:"Keputusan akhir atas permintaan revisi zonasi tersebut: "+NA,l:null}]
+};
+
+/* =====================================================================
+   DATA ESDM — Lintas EBTKE, "Daftar WKP & WPSPE" (data Badan Geologi, Des 2020)
+   Tiap area: [wilayah, area, kabupaten, spekulatif, hipotesis, mungkin, terduga, terbukti, total, keterangan]
+   ===================================================================== */
+SOURCES.esdm=["Potensi Pengembangan Energi Panas Bumi di Indonesia — Daftar WKP & WPSPE","Lintas EBTKE, Ditjen EBTKE Kementerian ESDM (data Badan Geologi, Des 2020)","diakses 11 Des 2026","https://ebtke.esdm.go.id/lintas/id/investasi-ebtke/sektor-panas-bumi/potensi"];
+SOURCES.jatamBase=["Sebaran Panas Bumi di Kawasan Konservasi (GT Kawasan Hutan)","Olahan Database JATAM","—","#"];
+
+const K_ULU="Rencana Pengembangan: 10 MW Kapasitas Terpasang: 10 MW - PLTP Ulumbu (Produksi oleh PLN)";
+const K_TAB="Rencana Pengembangan: 175 MW (Eksploitasi oleh Bali Energy)";
+const K_KAM="Rencana Pengembangan: 55 MW Kapasitas Terpasang: 505 MW - PLTP Kamojang & PLTP Darajat (Produksi oleh PGE dan Star Energy)";
+const K_PEN="Rencana Pengembangan: 170 MW Kapasitas Terpasang: 282 MW - PLTP Patuha & PLTP Wayang Windu (Produksi oleh Geodipa dan Star Energy)";
+const K_SAL="Rencana Pengembangan: 70 MW Kapasitas Terpasang: 376,8 MW - PLTP Salak (Produksi oleh Star Energy)";
+const K_BAN="Rencana Pengembangan: 110 MW (Eksplorasi oleh PT Sintesa Banten Geothermal)";
+const K_WR="Rencana Pengembangan: 55 MW (Eksplorasi oleh PT Enel Green Power Optima Way Ratai)";
+const K_SEK="Rencana Pengembangan: 220 MW (oleh PT Star Energy Geothermal Suoh Sekincau, berada pada kawasan TRHS)";
+const K_HUL="Rencana Pengembangan: 285 MW (Eksploitasi oleh PGE)";
+const K_GRA="Rencana Pengembangan: 110 MW (SK PSPE 21 Juni 2018 kepada PT EDC Indonesia)";
+const K_SPN="Rencana Pengembangan: 110 MW (Eksploitasi oleh PGE)";
+const K_SOR="Rencana Pengembangan: 240 MW Kapasitas Terpasang: 42,4 MW - PLTP Sorik Marapi (Eksploitasi oleh PT Sorik Marapi Geothermal Power)";
+const K_SIB="Rencana Pengembangan: 260 MW Kapasitas Terpasang: 330 MW - PLTP Sarulla (Produksi oleh Sarulla Operation Limited, Ltd)";
+const K_SBY="Kapasitas Terpasang: 12 MW - PLTP Sibayak (Produksi oleh PGE)";
+const K_SEU="Rencana Pengembangan: 110 MW (Eksplorasi oleh PGE)";
+const K_KTB="Rencana Pengembangan: 80 MW (Persiapan Lelang/Penugasan)";
+const K_BOR="Rencana Pengembangan: 40 MW (Persiapan eksplorasi panas bumi oleh Pemerintah)";
+const K_KEP="WKP Kepahiang: Rencana Pengembangan 110 MW (Eksplorasi oleh PLN); WPSPE Lawang Malintang: Rencana Pengembangan 20 MW (SK PSPE 15 Maret 2019 kepada PT Hitay Lawang Energy)";
+
+const ESDM={
+ E95:["WKP Ulumbu","Ulumbu","Manggarai",0,0,28,48,10,86,K_ULU],
+ E92:["WKP Sembalun","Sembalun","Lombok Timur",0,0,100,0,0,100,"Rencana Pengembangan: 20 MW (Persiapan eksplorasi panas bumi oleh Pemerintah)"],
+ E89:["WKP Tabanan","Batukao","Tabanan",25,0,0,0,0,25,K_TAB],
+ E90:["WKP Tabanan","Penebel","Tabanan",25,0,0,0,0,25,K_TAB],
+ E91:["WKP Tabanan","Buyan - Bratan","Buleleng",0,0,86,110,30,226,K_TAB],
+ E86:["WKP Iyang Argopuro","Argopuro","Probolinggo",0,110,185,0,0,295,"Rencana Pengembangan: 55 MW (Persiapan eksplorasi panas bumi oleh pemerintah)"],
+ E84:["WKP G. Arjuno Welirang","G. Arjuno - Welirang; Cangar","Mojokerto; Malang",22,0,185,0,0,207,"Rencana Pengembangan: 180 MW (Eksplorasi oleh PT Geo Dipa Energy)"],
+ E80:["WKP Candi Umbul Telomoyo","C. Umbul - Telomoyo","Temanggung",0,0,92,0,0,92,"-"],
+ E73:["WKP G. Ciremai","Sangkanhurip - G. Ciremai","Kuningan",0,0,60,0,0,60,"Rencana Pengembangan: 110 MW (Persiapan eksplorasi panas bumi oleh pemerintah)"],
+ E70:["WKP G. Tampomas","G. Tampomas","Sumedang",0,0,100,0,0,100,"Rencana Pengembangan: 45 MW (Persiapan eksplorasi panas bumi oleh pemerintah)"],
+ E67:["WKP Kamojang Darajat","G. Masigit - Guntur","Garut",0,0,69,0,0,69,K_KAM],
+ E68:["WKP Kamojang Darajat","Kamojang","Garut & Bandung",0,0,0,0,235,235,K_KAM],
+ E69:["WKP Kamojang Darajat","Darajat","Garut & Bandung",0,0,64,8,291,363,K_KAM],
+ E71:["WKP Karaha Cakrabuana","G. Telaga Bodas - Karaha; Karaha","Garut; Tasikmalaya",0,0,0,146,30,176,"Rencana Pengembangan: 20 MW Kapasitas Terpasang: 30 MW - PLTP Karaha (Produksi oleh PGE)"],
+ E61:["WKP Pengalengan","G. Patuha","Bandung",0,0,0,0,240,240,K_PEN],
+ E63:["WKP Pengalengan","K. Ciwidey","Bandung",0,84,140,0,0,224,K_PEN],
+ E64:["WKP Pengalengan","G. Wayang - Windu","Bandung",0,0,332,0,287,619,K_PEN],
+ E60:["WKP Cibuni","Kawah Cibuni","Bandung",0,0,140,0,0,140,"Rencana Pengembangan: 10 MW (Eksploitasi oleh Kopjasa Keahlian Teknosa)"],
+ E55:["WKP Cibeureum Parabakti","K. Ratu (Salak)","Bogor",0,0,27,5,0,32,K_SAL],
+ E56:["WKP Cibeureum Parabakti","Kiaraberes (Salak); Awi Bengkok","Sukabumi; Bogor",0,0,162,15,497,674,K_SAL],
+ E57:["WKP Cisolok Cisukarame","Cisukarame; Cisolok","Sukabumi",0,0,45,0,0,45,"Rencana Pengembangan: 50 MW (Persiapan eksplorasi panas bumi oleh pemerintah)"],
+ E54:["WKP Gunung Endut","G. Endut","Lebak",100,0,80,0,0,180,"Rencana Pengembangan: 40 MW (Persiapan eksplorasi panas bumi oleh pemerintah)"],
+ E51:["WKP Kaldera Danau Banten","Rawa Dano","Serang",0,0,115,0,0,115,K_BAN],
+ E52:["WKP Kaldera Danau Banten","G. Karang (Banten)","Pandeglang",0,0,170,0,0,170,K_BAN],
+ E53:["WKP Kaldera Danau Banten","G. Pulosari (Banten)","Pandeglang",0,100,0,0,0,100,K_BAN],
+ E46:["WKP Way Ratai","Lempa Sing","Kota Bandar Lampung",225,0,0,0,0,225,K_WR],
+ E47:["WKP Way Ratai","Wai Ratai","Pesawaran",0,0,105,0,0,105,K_WR],
+ E49:["WPSPE Sekincau","Purunan","Lampung Barat",25,0,0,0,0,25,K_SEK],
+ E50:["WPSPE Sekincau","Sekincau Barat - G. Sekincau; Sekincau Timur - Bacingot","Lampung Barat",0,0,296,0,0,296,K_SEK],
+ E37:["WKP Kepahiang; WPSPE Lawang Malintang","Kepahiang / G. Kaba","Kepahiang",74,0,180,0,0,254,K_KEP],
+ E33:["WKP Hululais","Tambang Sawah","Lebong",0,0,119,0,0,119,K_HUL],
+ E34:["WKP Hululais","Bukit Gedung - Hulu Lais","Lebong",0,0,0,165,110,275,K_HUL],
+ E35:["WKP Hululais","Bukit Daun - Lebong Simpang","Lebong",0,0,0,56,0,56,K_HUL],
+ E36:["WKP Hululais","Suban Ayam","Lebong",60,0,0,0,0,60,K_HUL],
+ E31:["WPSPE Graho Nyabu","Air Dikit","Merangin",225,0,0,0,0,225,K_GRA],
+ E32:["WPSPE Graho Nyabu","Graho Nyabu","Merangin",0,0,200,0,0,200,K_GRA],
+ E29:["WKP Sungai Penuh","Semurup - Sungai Penuh","Kerinci",0,0,119,0,0,119,K_SPN],
+ E30:["WKP Sungai Penuh","Lempur - Kerinci","Kerinci",0,0,0,54,0,54,K_SPN],
+ E24:["WKP Liki Pinangawan Muaralaboh","Muaralaboh; Liki - Pinangawan","Solok Selatan",35,86,54,50,85,310,"Rencana Pengembangan: 220 MW (Eksploitasi oleh PT Supreme Energy Muaralaboh)"],
+ E28:["WPSPE Tandikat Singgalang","Tandikat","Tanah Datar",0,213,65,0,0,278,"Rencana Pengembangan: 28 MW (SK PSPE 15 Maret 2019 kepada PT Hitay Balai Kaba)"],
+ E18:["WKP Sorik Merapi","Sorik Marapi - Sibangor","Mandailing Natal",0,0,88,54,89,231,K_SOR],
+ E19:["WKP Sorik Merapi","Sampuraga","Mandailing Natal",0,0,36,50,0,86,K_SOR],
+ E20:["WKP Sorik Merapi","Sampuraga Selatan","Mandailing Natal",0,0,50,60,0,110,K_SOR],
+ E21:["WKP Sorik Merapi","Roburan","Mandailing Natal",0,0,13,8,3,24,K_SOR],
+ E9:["WKP Sibual Buali","Sarula - Silangkitan","Tapanuli Utara",0,0,0,0,110,110,K_SIB],
+ E10:["WKP Sibual Buali","East Sibual - Buali","Tapanuli Selatan",0,0,0,0,51,51,K_SIB],
+ E11:["WKP Sibual Buali","N-NW Sibual - Buali","Tapanuli Selatan",0,0,123,0,0,123,K_SIB],
+ E14:["WKP Sibual Buali","S-SE Sibual - Buali","Tapanuli Utara",0,0,106,0,0,106,K_SIB],
+ E15:["WKP Sibual Buali","Namora Ilangit","Tapanuli Utara",0,0,0,0,220,220,K_SIB],
+ E16:["WKP Sibual Buali","Donotasik","Tapanuli Utara",0,0,78,0,0,78,K_SIB],
+ E17:["WKP Sibual Buali","Hopong","Tapanuli Utara",0,388,0,0,0,388,K_SIB],
+ E6:["WKP Sibayak Sinabung","Marike - Simolap","Karo",25,0,0,0,0,25,K_SBY],
+ E13:["WKP Sibayak Sinabung","Beras Tepu; Lau Debuk-debuk/Sibayak","Karo",0,0,0,8,30,38,K_SBY],
+ E3:["WKP Seulawah Agam","Ie Seum - Krueng Raya","Aceh Besar",0,63,0,0,0,63,K_SEU],
+ E4:["WKP Seulawah Agam","Seulawah Agam","Aceh Besar",0,0,160,0,0,160,K_SEU],
+ E110:["WKP Kotamobagu","Kotamobagu","Bolaang Mongondow",0,0,185,0,0,185,K_KTB],
+ E111:["WKP Kotamobagu","G. Ambang","Bolaang Mongondow Timur",0,0,225,0,0,225,K_KTB],
+ E104:["WKP Bora - Pulu","Bora","Sigi",0,0,93,0,0,93,K_BOR],
+ E105:["WKP Bora - Pulu","Pulu","Sigi",0,0,30,0,0,30,K_BOR]
+};
+
+/* Titik JATAM -> area ESDM */
+const ESDM_MAP={1:["E95"],2:["E92"],3:["E89","E90","E91"],4:["E91"],6:["E86"],7:["E86"],9:["E84"],10:["E84"],11:["E84"],12:["E80"],13:["E73"],15:["E70"],
+ 16:["E67","E68","E69"],17:["E67"],18:["E68"],19:["E69"],20:["E71"],21:["E71"],22:["E61","E63","E64"],23:["E60"],25:["E55","E56"],26:["E55"],27:["E56"],
+ 28:["E57"],29:["E57"],30:["E54"],31:["E54"],32:["E51","E52","E53"],33:["E46","E47"],34:["E46"],35:["E49","E50"],36:["E50"],37:["E50"],38:["E49"],
+ 40:["E37"],41:["E37"],42:["E33","E34","E35","E36"],43:["E31","E32"],44:["E32"],45:["E31"],46:["E29","E30"],47:["E30"],48:["E24"],49:["E28"],
+ 50:["E18","E19","E20","E21"],51:["E9","E10","E11","E14","E15","E16","E17"],52:["E6","E13"],56:["E4"],57:["E3","E4"],58:["E110","E111"],60:["E104","E105"]};
+
+/* WPSPE Cipanas tidak ada di tabel EBTKE; datanya dari siaran pers ESDM 2022 */
+const ESDM_EXTRA={24:{wil:"WPSPE Cipanas",area:"Cipanas",kab:"Cianjur",status:"Penugasan WPSPE",dev:"PT Daya Mas Geopatra Pangrango",rencana:null,terpasang:null,
+ info:[{t:"Luas WPSPE 3.180 ha dengan cadangan 85 MWe.",l:"fakta",src:["esdm2022"]},{t:"PT Daya Mas Geopatra Pangrango (Sinarmas) ditetapkan sebagai pemenang penawaran pada April 2022.",l:"media",src:["bisnis2024"]}]}};
+
+/* Lokasi titik (proyek/manifestasi), provinsi proyek, dan provinsi kawasan konservasi */
+const LOC={
+1:["Manggarai","Nusa Tenggara Timur",-8.655,120.405,"Nusa Tenggara Timur"],
+2:["Lombok Timur","Nusa Tenggara Barat",-8.36,116.52,"Nusa Tenggara Barat"],
+3:["Tabanan","Bali",-8.282,115.155,"Bali"],
+4:["Buleleng","Bali",-8.245,115.12,"Bali"],
+5:["Bangli","Bali",-8.24,115.375,"Bali"],
+6:["Probolinggo","Jawa Timur",-7.97,113.57,"Jawa Timur"],
+7:["Probolinggo","Jawa Timur",-7.94,113.61,"Jawa Timur"],
+8:["Probolinggo","Jawa Timur",-7.94,112.95,"Jawa Timur"],
+9:["Mojokerto; Malang","Jawa Timur",-7.73,112.56,"Jawa Timur"],
+10:["Mojokerto","Jawa Timur",-7.745,112.525,"Jawa Timur"],
+11:["Mojokerto; Pasuruan","Jawa Timur",-7.72,112.6,"Jawa Timur"],
+12:["Temanggung","Jawa Tengah",-7.35,110.36,"Jawa Tengah"],
+13:["Kuningan","Jawa Barat",-6.928,108.497,"Jawa Barat"],
+14:["Sumedang","Jawa Barat",-6.93,107.93,"Jawa Barat"],
+15:["Sumedang","Jawa Barat",-6.77,107.95,"Jawa Barat"],
+16:["Garut & Bandung","Jawa Barat",-7.14,107.785,"Jawa Barat"],
+17:["Garut","Jawa Barat",-7.15,107.845,"Jawa Barat"],
+18:["Garut & Bandung","Jawa Barat",-7.125,107.765,"Jawa Barat"],
+19:["Garut & Bandung","Jawa Barat",-7.217,107.735,"Jawa Barat"],
+20:["Garut","Jawa Barat",-7.208,108.07,"Jawa Barat"],
+21:["Garut; Tasikmalaya","Jawa Barat",-7.13,108.08,"Jawa Barat"],
+22:["Bandung","Jawa Barat",-7.2,107.63,"Jawa Barat"],
+23:["Bandung","Jawa Barat",-7.16,107.36,"Jawa Barat"],
+24:["Cianjur","Jawa Barat",-6.742,107.025,"Jawa Barat"],
+25:["Bogor; Sukabumi","Jawa Barat",-6.7416,106.648,"Jawa Barat, Banten"],
+26:["Bogor","Jawa Barat",-6.715,106.69,"Jawa Barat, Banten"],
+27:["Sukabumi; Bogor","Jawa Barat",-6.745,106.6,"Jawa Barat, Banten"],
+28:["Sukabumi","Jawa Barat",-6.94,106.45,"Jawa Barat, Banten"],
+29:["Sukabumi","Jawa Barat",-6.92,106.475,"Jawa Barat, Banten"],
+30:["Lebak","Banten",-6.63,106.33,"Jawa Barat, Banten"],
+31:["Lebak","Banten",-6.645,106.355,"Jawa Barat, Banten"],
+32:["Serang; Pandeglang","Banten",-6.19,105.97,"Banten"],
+33:["Pesawaran","Lampung",-5.56,105.13,"Lampung"],
+34:["Kota Bandar Lampung","Lampung",-5.47,105.21,"Lampung"],
+35:["Lampung Barat","Lampung",-5.11,104.32,"Lampung, Bengkulu"],
+36:["Lampung Barat","Lampung",-5.08,104.27,"Lampung, Bengkulu"],
+37:["Lampung Barat","Lampung",-5.065,104.36,"Lampung, Bengkulu"],
+38:["Lampung Barat","Lampung",-5.19,104.31,"Lampung, Bengkulu"],
+39:["Lampung Barat","Lampung",-5.25,104.27,"Lampung, Bengkulu"],
+40:["Kepahiang","Bengkulu",-3.53,102.6,"Bengkulu"],
+41:["Kepahiang","Bengkulu",-3.51,102.63,"Bengkulu"],
+42:["Lebong","Bengkulu",-3.24,102.23,"Jambi, Bengkulu, Sumatera Barat, Sumatera Selatan"],
+43:["Merangin","Jambi",-2.55,101.85,"Jambi, Bengkulu, Sumatera Barat, Sumatera Selatan"],
+44:["Merangin","Jambi",-2.575,101.885,"Jambi, Bengkulu, Sumatera Barat, Sumatera Selatan"],
+45:["Merangin","Jambi",-2.63,101.8,"Jambi, Bengkulu, Sumatera Barat, Sumatera Selatan"],
+46:["Kerinci","Jambi",-1.98,101.4,"Jambi, Bengkulu, Sumatera Barat, Sumatera Selatan"],
+47:["Kerinci","Jambi",-2.27,101.48,"Jambi, Bengkulu, Sumatera Barat, Sumatera Selatan"],
+48:["Solok Selatan","Sumatera Barat",-1.63,101.14,"Jambi, Bengkulu, Sumatera Barat, Sumatera Selatan"],
+49:["Tanah Datar","Sumatera Barat",-0.43,100.33,"Sumatera Barat"],
+50:["Mandailing Natal","Sumatera Utara",0.69,99.54,"Sumatera Utara"],
+51:["Tapanuli Utara; Tapanuli Selatan","Sumatera Utara",1.78,99.07,"Sumatera Utara"],
+52:["Karo","Sumatera Utara",3.2266,98.5004,"Aceh, Sumatera Utara"],
+53:["Gayo Lues","Aceh",3.85,97.65,"Aceh, Sumatera Utara"],
+54:[null,"Aceh",3.75,97.8,"Aceh, Sumatera Utara"],
+55:[null,"Aceh",3.45,97.9,"Aceh, Sumatera Utara"],
+56:["Aceh Besar","Aceh",5.45,95.66,"Aceh"],
+57:["Aceh Besar","Aceh",5.48,95.625,"Aceh"],
+58:["Bolaang Mongondow; Bolaang Mongondow Timur","Sulawesi Utara",0.76,124.41,"Sulawesi Utara"],
+59:["Pohuwato","Gorontalo",0.55,121.9,"Gorontalo"],
+60:["Sigi","Sulawesi Tengah",-1.03,119.98,"Sulawesi Tengah"],
+61:["Sigi","Sulawesi Tengah",-1.35,120.1,"Sulawesi Tengah"],
+62:["Sigi","Sulawesi Tengah",-1.45,120.03,"Sulawesi Tengah"],
+63:["Konawe Selatan","Sulawesi Tenggara",-4.3,122.65,"Sulawesi Tenggara"],
+64:["Kolaka","Sulawesi Tenggara",-4.05,121.6,"Sulawesi Tenggara"]
+};
+
+SOURCES.wdpaSrc=["World Database on Protected Areas","UNEP-WCMC & IUCN, Protected Planet","diakses langsung saat peta dibuka","https://www.protectedplanet.net"];
+
+</script>
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const num=v=>Number(v).toLocaleString("id-ID",{maximumFractionDigits:1});
+
+/* ---------- normalisasi data ---------- */
+const KAWASAN_NAMA={"Gunung Rinjani":"Taman Nasional Gunung Rinjani","Gunung Batukau":"Cagar Alam Batukahu","Taman Wisata Gn Batur - Bukit Payang":"TWA Gunung Batur – Bukit Payang",
+ "Tahura Soeryo":"Tahura R. Soerjo","Gunung Masigit Kareumbi":"Taman Buru Gunung Masigit Kareumbi","Taman Nasional Gn Gede Pangrango":"Taman Nasional Gunung Gede Pangrango",
+ "Gunung Halimun Salak":"Taman Nasional Gunung Halimun Salak","Singgalang Tandikat":"Hutan Lindung Gunung Singgalang – Tandikat","Tahura Cut Nya Dien":"Tahura Cut Nyak Dhien",
+ "Gunung Ambang":"Cagar Alam Gunung Ambang","Taman Wisata Alam Telaga Bodas; Cagar Alam Telaga Bodas, Taman Wisata Alam Telaga Bodas":"Cagar Alam & TWA Telaga Bodas"};
+function parseKet(k){
+ if(!k||k==="-")return {status:"Tanpa keterangan ESDM",dev:null,rencana:null,terpasang:null};
+ const st=/Produksi/.test(k)?"Produksi":/Eksploitasi/.test(k)?"Eksploitasi":/Eksplorasi oleh/.test(k)?"Eksplorasi":/PSPE|oleh PT Star Energy Geothermal Suoh/.test(k)?"Penugasan WPSPE":/Persiapan Lelang/i.test(k)?"Persiapan lelang/penugasan":/Persiapan eksplorasi/i.test(k)?"Persiapan eksplorasi pemerintah":"Lainnya";
+ let dev=(k.match(/(?:Produksi|Eksploitasi|Eksplorasi) oleh ([^)]+)\)/)||k.match(/kepada (PT [^)]+)\)/)||k.match(/\(oleh ([^,)]+)/)||[])[1]||null;
+ if(!dev&&/oleh pemerintah/i.test(k))dev="Pemerintah";
+ const r=(k.match(/Rencana Pengembangan:? ([\d.,]+) MW/)||[])[1],t=(k.match(/Kapasitas Terpasang: ([\d.,]+) MW/)||[])[1];
+ return {status:st,dev,rencana:r||null,terpasang:t||null};
+}
+const PROJECTS=BASE.map(([no,nama,kawasan])=>{
+ const L=LOC[no],areas=(ESDM_MAP[no]||[]).map(id=>ESDM[id]);
+ const tipe=/^WPSPE/.test(nama)?"wpspe":/^WKP/.test(nama)?"wkp":"pot";
+ let es=null;
+ if(areas.length){const k=parseKet(areas[0][9]);es={wil:areas[0][0],areas,...k,ket:areas[0][9]}}
+ else if(ESDM_EXTRA[no])es={...ESDM_EXTRA[no],areas:[]};
+ return {no,nama,kawasan:KAWASAN_NAMA[kawasan]||kawasan,kab:L[0],prov:L[1],lat:L[2],lng:L[3],kprov:L[4],tipe,es,
+  status:es?es.status:"Titik potensi",pilot:PILOT[no]||null};
+});
+const TYPES={wkp:"WKP",wpspe:"WPSPE",pot:"Potensi / Titik"};
+const REGION=p=>/Aceh|Sumatera|Jambi|Bengkulu|Lampung|Riau/.test(p)?"Sumatera":/Jawa|Banten|Yogyakarta/.test(p)?"Jawa":/Bali|Nusa/.test(p)?"Bali – Nusa Tenggara":/Sulawesi|Gorontalo/.test(p)?"Sulawesi":"Lainnya";
+
+/* ---------- peta 3D ---------- */
+const H_STOPS=[[3,75000],[5,42000],[7,10000],[8.5,2800],[10,800],[12,220],[15,40]];
+const hAt=z=>{if(z<=H_STOPS[0][0])return H_STOPS[0][1];for(let i=1;i<H_STOPS.length;i++){const[a,ha]=H_STOPS[i-1],[b,hb]=H_STOPS[i];if(z<=b)return ha+(hb-ha)*(z-a)/(b-a)}return H_STOPS.at(-1)[1]};
+const hExpr=(m=1)=>["interpolate",["linear"],["zoom"],...H_STOPS.flatMap(([z,h])=>[z,h*m])];
+const IDN=[[72,-28],[165,22]];
+const STUB=new Proxy(function(){},{get:(t,p)=>p===Symbol.toPrimitive?()=>0:p==="then"?undefined:p==="x"||p==="y"||p==="lng"||p==="lat"?0:STUB,apply:()=>STUB,construct:()=>STUB});
+const glOK=(()=>{try{const c=document.createElement("canvas");return !!(c.getContext("webgl2")||c.getContext("webgl"))}catch(e){return false}})();
+let map;
+try{if(!window.maplibregl||!glOK)throw 0;map=new maplibregl.Map({container:"map",
+ style:{version:8,sources:{},layers:[{id:"bg",type:"background",paint:{"background-color":"rgba(0,0,0,0)"}}]},
+ center:[117.5,-2.6],zoom:4.2,pitch:48,bearing:-6,maxPitch:70,minZoom:2.6,maxZoom:14,maxBounds:IDN,attributionControl:false,dragRotate:true,touchPitch:true})}
+catch(e){map=STUB;window.maplibregl=Object.assign({},window.maplibregl||{},{Map:STUB,Marker:STUB,AttributionControl:STUB,LngLatBounds:STUB,Popup:STUB});
+ const n=document.getElementById("map");n.innerHTML='<div style="position:absolute;inset:0;display:grid;place-items:center;padding:24px;text-align:center;color:#BFECB1;font:15px/1.5 Public Sans,system-ui,sans-serif"><div style="max-width:340px">Peta 3D tidak bisa dimuat di browser ini. Coba buka di Chrome, Edge, atau Firefox terbaru dengan akselerasi hardware aktif. Daftar lokasi tetap bisa dibuka lewat panel.</div></div>'}
+map.addControl(new maplibregl.AttributionControl({compact:true,customAttribution:'Daratan: <a href="https://www.naturalearthdata.com/">Natural Earth</a> · Kawasan: <a href="https://www.protectedplanet.net">WDPA</a>'}),"bottom-right");
+const homePad=()=>innerWidth>900?{left:390,right:80,top:60,bottom:150}:{left:10,right:58,top:70,bottom:90};
+const goHome=(d=0)=>{map.fitBounds([[95,-11],[141,6]],{padding:homePad(),pitch:0,bearing:0,duration:0});const z=map.getZoom(),c=map.getCenter();const mob=innerWidth<=900;map.easeTo({center:mob?[108.5,-1.5]:[c.lng+0.6,c.lat+0.9],zoom:mob?z+0.05:z+0.15,pitch:48,bearing:-6,duration:d,padding:{left:0,right:0,top:0,bottom:0}})};
+
+map.on("load",()=>{
+ fetch("https://cdn.jsdelivr.net/npm/world-atlas@2.0.2/countries-10m.json").then(r=>r.json()).then(w=>{
+  const fc=topojson.feature(w,w.objects.countries);
+  const idn={type:"FeatureCollection",features:fc.features.filter(f=>String(f.id)==="360")};
+  const oth={type:"FeatureCollection",features:fc.features.filter(f=>String(f.id)!=="360")};
+  map.addSource("oth",{type:"geojson",data:oth});
+  map.addSource("idn",{type:"geojson",data:idn});
+  map.addLayer({id:"oth",type:"fill",source:"oth",paint:{"fill-color":"#0a2b26","fill-outline-color":"#123d35"}});
+  map.addLayer({id:"idn-3d",type:"fill-extrusion",source:"idn",paint:{"fill-extrusion-color":"#1f7a62","fill-extrusion-height":hExpr(),"fill-extrusion-base":0,"fill-extrusion-opacity":.96,"fill-extrusion-vertical-gradient":true}});
+  map.setLight({anchor:"viewport",color:"#ffffff",intensity:.42,position:[1.3,210,35]});
+  loadWdpa();
+ }).catch(()=>{});
+ goHome(0);
+});
+
+/* lapisan kawasan WDPA: satu kueri untuk semua titik */
+const WDPA="https://data-gis.unep-wcmc.org/server/rest/services/ProtectedSites/The_World_Database_of_Protected_Areas/MapServer/1/query";
+let wdpaFC=null;
+function esriToGeo(j){return {type:"FeatureCollection",features:(j.features||[]).filter(f=>f.geometry&&f.geometry.rings).map(f=>({type:"Feature",properties:f.attributes||{},geometry:{type:"Polygon",coordinates:f.geometry.rings}}))}}
+async function loadWdpa(){
+ const pts=PROJECTS.map(p=>[p.lng,p.lat]);
+ const body=new URLSearchParams({geometry:JSON.stringify({points:pts,spatialReference:{wkid:4326}}),geometryType:"esriGeometryMultipoint",inSR:"4326",spatialRel:"esriSpatialRelIntersects",
+  distance:"2500",units:"esriSRUnit_Meter",outFields:"NAME,DESIG,IUCN_CAT,STATUS_YR",returnGeometry:"true",outSR:"4326",maxAllowableOffset:"0.004",geometryPrecision:"4",f:"json"});
+ try{
+  const r=await fetch(WDPA,{method:"POST",body});const j=await r.json();if(j.error)return;
+  wdpaFC=esriToGeo(j);if(!wdpaFC.features.length)return;
+  map.addSource("wdpa",{type:"geojson",data:wdpaFC});
+  map.addLayer({id:"wdpa-3d",type:"fill-extrusion",source:"wdpa",paint:{"fill-extrusion-color":"#bfecb1","fill-extrusion-opacity":.38,"fill-extrusion-base":hExpr(1),"fill-extrusion-height":hExpr(1.06)}});
+  map.addLayer({id:"wdpa-hl",type:"fill-extrusion",source:"wdpa",filter:["==",["get","NAME"],"__none__"],paint:{"fill-extrusion-color":"#07f5c5","fill-extrusion-opacity":.7,"fill-extrusion-base":hExpr(1),"fill-extrusion-height":hExpr(1.1)}});
+  if(sel)render();
+ }catch(e){}
+}
+function pip(pt,ring){let c=false;for(let i=0,j=ring.length-1;i<ring.length;j=i++){const[xi,yi]=ring[i],[xj,yj]=ring[j];if(((yi>pt[1])!==(yj>pt[1]))&&(pt[0]<(xj-xi)*(pt[1]-yi)/(yj-yi)+xi))c=!c}return c}
+function wdpaAt(p){
+ if(!wdpaFC)return [];const d=.022,probe=[[0,0],[d,0],[-d,0],[0,d],[0,-d]].map(([a,b])=>[p.lng+a,p.lat+b]);
+ const out=new Map();
+ wdpaFC.features.forEach(f=>{const rings=f.geometry.coordinates;if(probe.some(pt=>{let inside=false;rings.forEach(r=>{if(pip(pt,r))inside=!inside});return inside})){const a=f.properties;out.set(a.NAME+"|"+a.DESIG,a)}});
+ return [...out.values()];
+}
+
+/* ---------- penanda bertiang + gugus ---------- */
+const markers=new Map();
+PROJECTS.forEach(p=>{
+ const el=document.createElement("div");el.className=`pin ${p.tipe}`;el.title=`${p.no}. ${p.nama}`;el.setAttribute("role","button");el.tabIndex=0;
+ el.innerHTML=`<div class="hdx"><span>${p.no}</span></div><div class="stem"></div><div class="ft2"></div>`;
+ el.addEventListener("click",e=>{e.stopPropagation();open(p.no,false)});
+ el.addEventListener("keydown",e=>{if(e.key==="Enter")open(p.no,false)});
+ markers.set(p.no,{p,m:new maplibregl.Marker({element:el,anchor:"bottom",pitchAlignment:"viewport",rotationAlignment:"viewport"}).setLngLat([p.lng,p.lat]),el,on:false});
+});
+const clusters=[];
+function lift(lat){const z=map.getZoom(),ws=512*2**z,ppm=ws/(40075016.686*Math.cos(lat*Math.PI/180));return hAt(z)*ppm*Math.sin(map.getPitch()*Math.PI/180)}
+let visible=new Set(PROJECTS.map(p=>p.no));
+function layout(){
+ clusters.forEach(c=>c.remove());clusters.length=0;
+ const pts=[...markers.values()].filter(o=>visible.has(o.p.no)).map(o=>({o,pt:map.project([o.p.lng,o.p.lat])}));
+ const R=map.getZoom()>8.5?0:30,used=new Set(),groups=[];
+ pts.forEach((a,i)=>{if(used.has(i))return;const g=[a];used.add(i);
+  if(R)pts.forEach((b,j)=>{if(!used.has(j)&&Math.hypot(a.pt.x-b.pt.x,a.pt.y-b.pt.y)<R){g.push(b);used.add(j)}});groups.push(g)});
+ const inGroup=new Set();
+ groups.forEach(g=>{
+  if(g.length===1||g.some(x=>x.o.p.no===sel)){g.forEach(x=>inGroup.add(x.o.p.no));return}
+  const lng=g.reduce((s,x)=>s+x.o.p.lng,0)/g.length,lat=g.reduce((s,x)=>s+x.o.p.lat,0)/g.length;
+  const el=document.createElement("div");el.className="clu";el.textContent=g.length;el.title=`${g.length} lokasi`;el.setAttribute("role","button");
+  el.addEventListener("click",e=>{e.stopPropagation();const b=new maplibregl.LngLatBounds();g.forEach(x=>b.extend([x.o.p.lng,x.o.p.lat]));map.fitBounds(b,{padding:innerWidth>900?{left:420,right:120,top:120,bottom:120}:80,maxZoom:Math.max(map.getZoom()+1.6,9),pitch:map.getPitch(),bearing:map.getBearing(),duration:900})});
+  const m=new maplibregl.Marker({element:el,anchor:"center"}).setLngLat([lng,lat]).setOffset([0,-lift(lat)]).addTo(map);clusters.push(m);
+ });
+ markers.forEach(o=>{const show=inGroup.has(o.p.no);if(show&&!o.on){o.m.addTo(map);o.on=true}else if(!show&&o.on){o.m.remove();o.on=false}});
+ updLift();
+}
+function updLift(){markers.forEach(o=>{if(o.on)o.m.setOffset([0,6-lift(o.p.lat)])});clusters.forEach(c=>c.setOffset([0,-lift(c.getLngLat().lat)]))}
+map.on("move",updLift);map.on("moveend",layout);map.on("load",()=>setTimeout(layout,50));
+
+/* ---------- filter & daftar ---------- */
+const onTypes=new Set(["wkp","wpspe","pot"]);
+$("#typeChips").innerHTML=Object.entries(TYPES).map(([k,n])=>`<button class="tchip" type="button" data-t="${k}" aria-pressed="true"><span class="sh ${k}"></span>${n} <b>${PROJECTS.filter(p=>p.tipe===k).length}</b></button>`).join("");
+const opt=(arr,all)=>`<option value="">${all}</option>`+arr.map(v=>`<option>${esc(v)}</option>`).join("");
+$("#fProv").innerHTML=opt([...new Set(PROJECTS.map(p=>p.prov))].sort((a,b)=>a.localeCompare(b,"id")),"Semua provinsi");
+const ST_ORDER=["Produksi","Eksploitasi","Eksplorasi","Penugasan WPSPE","Persiapan lelang/penugasan","Persiapan eksplorasi pemerintah","Tanpa keterangan ESDM","Titik potensi"];
+$("#fStat").innerHTML=opt(ST_ORDER.filter(s=>PROJECTS.some(p=>p.status===s)),"Semua status");
+const fold=s=>String(s||"").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"");
+const hay=p=>fold([p.no,p.nama,p.kawasan,p.prov,p.kprov,p.kab,p.es&&p.es.wil,p.es&&p.es.dev].join(" "));
+function apply(){
+ const q=fold($("#q").value.trim()),fp=$("#fProv").value,fs=$("#fStat").value;
+ const cur=PROJECTS.filter(p=>onTypes.has(p.tipe)&&(!q||q.split(/\s+/).every(w=>hay(p).includes(w)))&&(!fp||p.prov===fp)&&(!fs||p.status===fs));
+ visible=new Set(cur.map(p=>p.no));
+ $("#count").textContent=`Menampilkan ${cur.length} dari ${PROJECTS.length} lokasi`;
+ const groups={};cur.forEach(p=>(groups[REGION(p.prov)]??=[]).push(p));
+ $("#list").innerHTML=cur.length?["Sumatera","Jawa","Bali – Nusa Tenggara","Sulawesi"].filter(g=>groups[g]).map(g=>`<div class="grp"><span>${g}</span><span>${groups[g].length}</span></div>`+groups[g].map(p=>
+  `<button class="item${sel===p.no?" on":""}" type="button" data-no="${p.no}"><span class="ico ${p.tipe}"><span>${p.no}</span></span><span><span class="t">${esc(p.nama)}</span><span class="m">${esc(p.kawasan)}</span><span class="m">${esc(p.prov)}</span></span></button>`).join("")).join("")
+  :`<div class="empty">Tidak ada lokasi yang cocok.</div>`;
+ if(map.loaded())layout();
+}
+function resetF(){$("#q").value="";$("#fProv").value="";$("#fStat").value="";onTypes.clear();["wkp","wpspe","pot"].forEach(t=>onTypes.add(t));document.querySelectorAll(".tchip").forEach(b=>b.setAttribute("aria-pressed","true"));apply()}
+$("#reset").onclick=resetF;
+let qT;$("#q").addEventListener("input",()=>{clearTimeout(qT);qT=setTimeout(apply,160)});
+$("#fProv").addEventListener("change",()=>{apply();fitVisible()});$("#fStat").addEventListener("change",()=>{apply();fitVisible()});
+$("#typeChips").addEventListener("click",e=>{const b=e.target.closest(".tchip");if(!b)return;const t=b.dataset.t;if(onTypes.has(t)&&onTypes.size>1){onTypes.delete(t);b.setAttribute("aria-pressed","false")}else{onTypes.add(t);b.setAttribute("aria-pressed","true")}apply()});
+function fitVisible(){const ps=PROJECTS.filter(p=>visible.has(p.no));if(!ps.length||ps.length===PROJECTS.length)return;const b=new maplibregl.LngLatBounds();ps.forEach(p=>b.extend([p.lng,p.lat]));map.fitBounds(b,{padding:innerWidth>900?{left:420,right:120,top:100,bottom:120}:70,maxZoom:9,pitch:map.getPitch(),bearing:map.getBearing(),duration:900})}
+$("#list").addEventListener("click",e=>{const b=e.target.closest(".item");if(!b)return;open(+b.dataset.no,true);if(innerWidth<=900)$("#side").classList.remove("open")});
+
+/* ---------- panel profil ---------- */
+let sel=null,tab="A",srcOrder=[];
+function cite(ids){return (ids||[]).map(id=>{if(!SOURCES[id])return"";let i=srcOrder.indexOf(id);if(i<0){srcOrder.push(id);i=srcOrder.length-1}return `<button class="cite" type="button" data-src="${id}" aria-label="Sumber ${i+1}">[${i+1}]</button>`}).join("")}
+function lab(l){return l&&l!=="media"&&LABELS[l]?`<span class="lab l-${l}" title="${esc(LABELS[l][1])}">${LABELS[l][0]}</span>`:""}
+function ev(arr){arr=(arr||[]).filter(x=>x&&x.l!==null&&x.t);if(!arr.length)return "";
+ return `<ul class="ev">${arr.map(x=>`<li>${x.d?`<span class="when">${esc(x.d)}</span>`:""}${lab(x.l)}${esc(x.t)} ${cite(x.src)}</li>`).join("")}</ul>`}
+const sec=(h,arr)=>{const b=ev(arr);return b?`<h3>${h}</h3>${b}`:""};
+const clean=s=>String(s||"").replace(/ ?menurut data JATAM\.?/g,".").replace(/\.\./g,".").replace(/^\.\s*/,"");
+const tags=s=>String(s||"").split(/,\s*/).filter(Boolean).map(t=>`<span class="tag">${esc(t)}</span>`).join("");
+
+function profil(p){
+ const e=p.es;let h=`<h3>Lokasi</h3><dl class="kv">
+  ${p.kab?`<dt>Kabupaten/kota</dt><dd>${esc(p.kab)}</dd>`:""}<dt>Provinsi</dt><dd>${esc(p.prov)}</dd>
+  <dt>Kawasan konservasi</dt><dd>${esc(p.kawasan)}<br>${tags(p.kprov)}</dd></dl>`;
+ if(e){
+  const tot=e.areas.reduce((s,a)=>s+a[8],0);
+  h+=`<h3>Data ESDM ${cite(e.areas.length?["esdm"]:["esdm2022"])}</h3><dl class="kv">
+   <dt>${/^WPSPE/.test(e.wil)?"WPSPE":"WKP"}</dt><dd>${esc(e.wil)}${p.tipe==="pot"?` <span style="color:var(--mute)">(titik ini bagian dari wilayah tersebut)</span>`:""}</dd>
+   ${e.areas.length?`<dt>Area</dt><dd>${e.areas.map(a=>esc(a[1])).join("; ")}</dd>`:(e.area?`<dt>Area</dt><dd>${esc(e.area)}</dd>`:"")}
+   <dt>Status</dt><dd><b>${esc(e.status)}</b></dd>${e.dev?`<dt>Pengembang</dt><dd>${esc(e.dev)}</dd>`:""}</dl>`;
+  const bigs=[[tot?num(tot):null,"total potensi area (MW)"],[e.rencana,"rencana pengembangan (MW)"],[e.terpasang,"kapasitas terpasang (MW)"]].filter(x=>x[0]);
+  if(bigs.length)h+=`<div class="big">${bigs.map(([v,l])=>`<div><b>${esc(v)}</b><span>${l}</span></div>`).join("")}</div>`;
+  if(e.areas.length){
+   const sum=i=>e.areas.reduce((s,a)=>s+a[i],0);
+   h+=`<h3>Potensi per area (MW)</h3><div class="scroll"><table class="pot-t"><thead><tr><th>Area</th><th>Spek.</th><th>Hipo.</th><th>Mungkin</th><th>Terduga</th><th>Terbukti</th><th>Total</th></tr></thead>
+    <tbody>${e.areas.map(a=>`<tr><td>${esc(a[1])}</td>${[3,4,5,6,7,8].map(i=>`<td>${num(a[i])}</td>`).join("")}</tr>`).join("")}</tbody>
+    ${e.areas.length>1?`<tfoot><tr><td>Jumlah</td>${[3,4,5,6,7,8].map(i=>`<td>${num(sum(i))}</td>`).join("")}</tr></tfoot>`:""}</table></div>
+    <p class="note">Sumber daya: spekulatif dan hipotesis. Cadangan: mungkin, terduga, dan terbukti.</p>`;
+   if(e.ket&&e.ket!=="-")h+=`<p class="note">Keterangan ESDM: ${esc(e.ket)}</p>`;
+  }
+  if(e.info)h+=ev(e.info);
+ }
+ if(p.pilot){h+=sec("Perkembangan kapasitas",[...(p.pilot.kapOperasi||[]),...(p.pilot.kapRencana||[])])}
+ return h;
+}
+function ekosistem(p){
+ const pe=p.pilot&&p.pilot.eko,kh=KEHATI[KEHATI_MAP[p.no]],ex=KEHATI_EXTRA[p.no];
+ let h=`<h3>Kawasan</h3><p style="margin:0">${esc(p.kawasan)}<br>${tags(p.kprov)}</p>`;
+ const w=wdpaAt(p);
+ if(w.length)h+=`<h3>Kawasan WDPA di titik ini ${cite(["wdpaSrc"])}</h3><ul class="wd-l">${w.map(a=>`<li>${esc(a.NAME)}${a.DESIG?` — ${esc(a.DESIG)}`:""}${a.IUCN_CAT&&!/Not/.test(a.IUCN_CAT)?` · IUCN ${esc(a.IUCN_CAT)}`:""}${a.STATUS_YR?` · sejak ${esc(a.STATUS_YR)}`:""}</li>`).join("")}</ul>`;
+ if(pe){
+  const k=clean(pe.kawasan).replace(new RegExp("^"+p.kawasan.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")+"\\.?\\s*"),"");
+  if(/\d|SK|ditetapkan|luas/i.test(k))h+=`<h3>Status &amp; fungsi kawasan</h3><p style="margin:0">${esc(k)} ${cite(pe.src)}</p>`;
+  h+=sec("Tutupan hutan &amp; kondisi ekosistem",pe.tutupan)+sec("Satwa endemik, dilindungi, atau terancam",pe.satwa);
+ }else if(kh){
+  h+=sec("Status &amp; fungsi kawasan",kh.status.map(x=>({...x,t:clean(x.t)})))+sec("Temuan di lokasi ini",ex)+sec("Tutupan hutan &amp; kondisi ekosistem",kh.tutupan)+sec("Satwa endemik, dilindungi, atau terancam",kh.satwa);
+ }
+ return h;
+}
+function render(){
+ const p=PROJECTS.find(x=>x.no===sel);if(!p)return;srcOrder=[];
+ const body=tab==="A"?profil(p):ekosistem(p);
+ const src=srcOrder.length?`<details class="srcs" id="srcs"><summary>Sumber (${srcOrder.length})</summary><ol>${srcOrder.map(id=>{const s=SOURCES[id];
+  return `<li id="s-${id}">${s[3]&&s[3]!=="#"?`<a href="${esc(s[3])}" target="_blank" rel="noopener">${esc(s[0])}</a>`:esc(s[0])}. ${esc(s[1])}${s[2]&&s[2]!=="—"?` <span class="y">(${esc(s[2])})</span>`:""}</li>`}).join("")}</ol></details>`:"";
+ $("#pb").innerHTML=body+src;$("#pb").scrollTop=0;
+}
+function open(no,fly){
+ const p=PROJECTS.find(x=>x.no===no);if(!p)return;
+ if(sel&&markers.get(sel))markers.get(sel).el.classList.remove("on");
+ sel=no;markers.get(no).el.classList.add("on");
+ $("#ph").innerHTML=`<button class="x" type="button" id="pclose" aria-label="Tutup">×</button>
+  <div class="no"><span class="ico ${p.tipe}" style="width:22px;height:22px;font-size:9px;margin:0"><span>${p.no}</span></span>${TYPES[p.tipe]}</div>
+  <h2>${esc(p.nama)}</h2><div class="meta">${esc(p.kawasan)}</div>
+  <div class="badges"><span class="badge st">${esc(p.status)}</span><span class="badge">${esc(p.prov)}</span></div>`;
+ $("#pclose").onclick=close;
+ document.querySelectorAll(".tab").forEach(t=>t.setAttribute("aria-selected",t.dataset.k===tab));
+ render();
+ $("#panel").classList.add("open");$("#panel").setAttribute("aria-hidden","false");
+ document.querySelectorAll(".item").forEach(i=>i.classList.toggle("on",+i.dataset.no===no));
+ if(map.getLayer("wdpa-hl")){const names=wdpaAt(p).map(a=>a.NAME);map.setFilter("wdpa-hl",["in",["get","NAME"],["literal",names.length?names:["__none__"]]])}
+ if(fly)map.flyTo({center:[p.lng,p.lat],zoom:Math.max(map.getZoom(),8.6),pitch:Math.max(map.getPitch(),45),duration:1100,padding:innerWidth>900?{left:380,right:520,top:0,bottom:0}:{bottom:innerHeight*.6,top:0,left:0,right:0}});
+ else layout();
+ try{history.replaceState(null,"","#lokasi-"+no)}catch(e){}
+}
+function close(){$("#panel").classList.remove("open");$("#panel").setAttribute("aria-hidden","true");if(sel&&markers.get(sel))markers.get(sel).el.classList.remove("on");sel=null;
+ if(map.getLayer("wdpa-hl"))map.setFilter("wdpa-hl",["==",["get","NAME"],"__none__"]);document.querySelectorAll(".item.on").forEach(i=>i.classList.remove("on"));try{history.replaceState(null,""," ")}catch(e){}layout()}
+$("#tabs").addEventListener("click",e=>{const b=e.target.closest(".tab");if(!b||!sel)return;tab=b.dataset.k;document.querySelectorAll(".tab").forEach(t=>t.setAttribute("aria-selected",t===b));render()});
+$("#pb").addEventListener("click",e=>{const c=e.target.closest(".cite");if(!c)return;const d=$("#srcs");if(d)d.open=true;const li=document.getElementById("s-"+c.dataset.src);if(!li)return;
+ document.querySelectorAll(".srcs li.hl").forEach(x=>x.classList.remove("hl"));li.classList.add("hl");li.scrollIntoView({block:"nearest",behavior:"smooth"})});
+
+/* ---------- kontrol ---------- */
+$("#zin").onclick=()=>map.zoomIn();$("#zout").onclick=()=>map.zoomOut();
+$("#rotL").onclick=()=>map.easeTo({bearing:map.getBearing()-25,duration:600});
+$("#rotR").onclick=()=>map.easeTo({bearing:map.getBearing()+25,duration:600});
+$("#tilt").onclick=e=>{const b=e.currentTarget,is3=b.getAttribute("aria-pressed")==="true";b.setAttribute("aria-pressed",!is3);map.easeTo({pitch:is3?0:50,duration:700})};
+$("#wdpaT").onclick=e=>{const b=e.currentTarget,on=b.getAttribute("aria-pressed")==="true";b.setAttribute("aria-pressed",!on);["wdpa-3d","wdpa-hl"].forEach(l=>map.getLayer(l)&&map.setLayoutProperty(l,"visibility",on?"none":"visible"))};
+$("#home").onclick=()=>{$("#tilt").setAttribute("aria-pressed","true");goHome(1000)};
+$("#info").onclick=$("#aboutBtn").onclick=()=>$("#about").classList.add("open");
+$("#about").addEventListener("click",e=>{if(e.target.id==="about"||e.target.closest("[data-close]"))$("#about").classList.remove("open")});
+$("#listBtn").onclick=()=>$("#side").classList.toggle("open");
+map.on("click",()=>{if(innerWidth<=900)$("#side").classList.remove("open")});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"){if($("#about").classList.contains("open"))$("#about").classList.remove("open");else close()}});
+$("#aboutLabs").innerHTML=Object.entries(LABELS).filter(([k])=>k!=="media").map(([k,[n,d]])=>`<span class="lab l-${k}" title="${esc(d)}">${n}</span>`).join("");
+$("#nTot").textContent=PROJECTS.length;
+
+apply();
+const h=location.hash.match(/^#lokasi-(\d+)$/);if(h)map.once("load",()=>open(+h[1],true));
+window.__peta={PROJECTS,open,map,layout};
+}
+</script>
+</body>
+</html>
