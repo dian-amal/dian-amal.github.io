@@ -1,0 +1,544 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Jejaring kepemilikan DMGP</title>
+<meta name="claude:search" content="Peta jaringan interaktif yang menunjukkan siapa pemilik PT Daya Mas Geopatra Pangrango (DMGP), proyek panas bumi Cipanas di kaki Gunung Gede Pangrango. Pembaca mengklik node untuk melihat rantai kepemilikan Sinar Mas dan EDC/First Gen yang bertemu di DMBS, serta empat mantan pejabat negara yang duduk di perusahaan terkait. Tampilan bernuansa hijau, kuning, dan merah ala Mongabay. Disebut juga peta kepemilikan, struktur korporasi, atau network map.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600;700&family=Source+Serif+4:opsz,wght@8..60,600;8..60,700&display=swap" rel="stylesheet">
+<style>
+/* Palet: hijau hutan, kuning marigold, merah amaranth (warna merek Mongabay). Tata letak: peta di kiri, panel rincian di kanan; di ponsel peta di atas, panel di bawah. */
+:root{--green:#006a54;--green-d:#003d30;--yel:#f6e779;--red:#e63946;--ink:#13211c;--mut:#566860;--bg:#f3f6f2;--card:#ffffff;--line:#d3ded8;--edge:#7f908a;--chip:#e4eee9;--serif:"Source Serif 4",Georgia,serif;--sans:"Source Sans 3",system-ui,sans-serif}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--ink:#e8f0ec;--mut:#9fb2aa;--bg:#0c1613;--card:#13211c;--line:#27403a;--edge:#6f857c;--chip:#1b2f28;color-scheme:dark}}
+:root[data-theme="dark"]{--ink:#e8f0ec;--mut:#9fb2aa;--bg:#0c1613;--card:#13211c;--line:#27403a;--edge:#6f857c;--chip:#1b2f28;color-scheme:dark}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:16px;line-height:1.45}
+</style>
+</head>
+<body>
+<style>
+.top{display:flex;gap:16px;align-items:flex-start;justify-content:space-between;padding:18px 20px 10px;border-bottom:4px solid var(--green)}
+.top h1{font-family:var(--serif);font-size:clamp(22px,3.2vw,32px);line-height:1.15;margin:0 0 4px;text-wrap:balance}
+.top p{margin:0;color:var(--mut);max-width:70ch}
+.draft{flex:none;background:var(--yel);color:#3a3300;font-weight:700;font-size:13px;padding:4px 10px;border-radius:999px;white-space:nowrap}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:12px 20px}
+.chip{font:600 14px var(--sans);border:1.5px solid var(--green);background:transparent;color:var(--ink);border-radius:999px;padding:6px 14px;cursor:pointer}
+.chip[aria-pressed="true"]{background:var(--green);color:#fff}
+.chip:focus-visible,.zb:focus-visible,.tg input:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.tg{margin-left:auto;display:flex;gap:8px;align-items:center;font-size:14px;color:var(--mut);cursor:pointer}
+</style>
+<header class="top">
+  <div>
+    <h1>Siapa di balik DMGP?</h1>
+    <p>Dua jalur kepemilikan, satu perusahaan proyek di kaki Gunung Gede Pangrango, dan empat mantan pejabat negara di perusahaan-perusahaan terkait. Klik kotak mana pun untuk melihat rincian dan sumbernya.</p>
+  </div>
+</header>
+<div class="bar" role="group" aria-label="Fokus peta">
+  <button class="chip" data-f="all" aria-pressed="true">Semua</button>
+  <button class="chip" data-f="sm" aria-pressed="false">Jalur Sinar Mas</button>
+  <button class="chip" data-f="edc" aria-pressed="false">Jalur EDC / First Gen</button>
+  <button class="chip" data-f="pep" aria-pressed="false">Mantan pejabat negara</button>
+  <label class="tg"><input type="checkbox" id="hist" checked> Tampilkan struktur lama</label>
+</div>
+
+<style>
+.wrap{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:16px;padding:0 20px 16px;align-items:start}
+.map{position:relative;height:min(80vh,860px);min-height:520px;background:var(--card);border:1px solid var(--line);border-radius:10px;overflow:hidden;touch-action:none}
+#svg{width:100%;height:100%;display:block;cursor:grab}
+#svg.drag{cursor:grabbing}
+#vp{transform-origin:0 0;transition:transform .45s ease}
+#svg.drag #vp{transition:none}
+.zoom{position:absolute;right:10px;top:10px;display:flex;flex-direction:column;gap:6px}
+.zb{width:38px;height:38px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:700 20px var(--sans);cursor:pointer}
+.legend{display:flex;flex-wrap:wrap;gap:6px 18px;padding:0 20px 10px;font-size:13.5px;color:var(--mut)}
+.legend i{display:inline-block;width:14px;height:14px;border-radius:4px;margin-right:7px;vertical-align:-2px;border:1.5px solid transparent}
+.node{cursor:pointer}
+.node rect,.node circle{stroke-width:2.5;transition:filter .15s}
+.node:hover rect,.node:focus-visible rect{filter:brightness(1.08)}
+.node:focus-visible{outline:none}
+.node.sel rect{stroke:var(--red);stroke-width:5}
+.node text{pointer-events:none;font-family:var(--sans)}
+.node .l1{font-size:19px;font-weight:700}
+.node .l2{font-size:15px;font-weight:600}
+.edge path{fill:none;stroke-linecap:round}
+.elab rect{fill:var(--card);stroke:var(--line)}
+.elab text{font-size:13px;font-weight:600;fill:var(--mut);text-anchor:middle;pointer-events:none}
+.f-dim,.h-dim{opacity:.14}
+.node,.edge,.elab{transition:opacity .2s}
+.hist-off .hist{display:none}
+</style>
+<div class="legend" aria-label="Keterangan warna">
+      <span><i style="background:#006a54"></i>Jalur Sinar Mas</span>
+      <span><i style="background:#f6e779;border-color:#b9a500"></i>Jalur EDC / First Gen</span>
+      <span><i style="background:#003d30;border-color:#f6e779"></i>Perusahaan proyek</span>
+      <span><i style="background:#e63946"></i>Mantan pejabat negara</span>
+      <span><i style="background:#fbd9dc;border-color:#e63946;border-style:dashed"></i>Status PEP belum pasti</span>
+      <span><i style="background:transparent;border-color:#8b9a94;border-style:dashed"></i>Struktur lama / bukan rantai kepemilikan</span>
+      <span>Garis tebal = persentase saham besar</span>
+    </div>
+<main class="wrap">
+  <section class="map" id="map" aria-label="Peta jaringan kepemilikan DMGP">
+    <svg id="svg" role="group" aria-label="Diagram jaringan"><defs id="defs"></defs><g id="vp"><g id="edges"></g><g id="labels"></g><g id="nodes"></g></g></svg>
+    <div id="pop" role="dialog" aria-labelledby="dn" hidden>
+      <div class="dh"><div class="av" id="dav"></div><div><h2 id="dn"></h2><p id="ds"></p></div><button class="dx" id="dclose" aria-label="Tutup">&times;</button></div>
+      <ol class="tl" id="dtl"></ol>
+      <p class="dn" id="dnote"></p>
+    </div>
+    <div class="zoom"><button class="zb" id="zin" aria-label="Perbesar">+</button><button class="zb" id="zout" aria-label="Perkecil">&minus;</button><button class="zb" id="zfit" aria-label="Tampilkan semua">&#8634;</button></div>
+  </section>
+  <aside id="panel" aria-live="polite"></aside>
+</main>
+
+<style>
+#panel{background:var(--card);border:1px solid var(--line);border-top:5px solid var(--green);border-radius:10px;padding:16px 18px;max-height:min(80vh,860px);overflow:auto}
+#panel .tag{display:inline-block;font-size:12px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;background:var(--chip);border-radius:999px;padding:2px 10px;margin-bottom:8px}
+#panel h2{font-family:var(--serif);font-size:23px;line-height:1.2;margin:0 0 2px;text-wrap:balance}
+#panel .sub{color:var(--mut);margin:0 0 12px}
+#panel h3{font-size:12.5px;text-transform:uppercase;letter-spacing:.05em;color:var(--green);margin:14px 0 4px}
+:root[data-theme="dark"] #panel h3{color:var(--yel)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) #panel h3{color:var(--yel)}}
+#panel p{margin:0 0 6px}
+#panel ul{margin:0;padding-left:18px}
+#panel li{margin:0 0 4px}
+#panel .warn{margin-top:12px;padding:10px 12px;border-left:5px solid var(--red);background:color-mix(in srgb,var(--red) 10%,var(--card));border-radius:0 8px 8px 0;font-size:14.5px}
+#panel .src{font-size:13.5px;color:var(--mut)}
+#panel .rel{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
+#panel .rel button{font:600 13px var(--sans);border:1px solid var(--line);background:var(--chip);color:var(--ink);border-radius:999px;padding:3px 10px;cursor:pointer}
+#panel .rel button:focus-visible{outline:3px solid var(--red)}
+.foot{padding:4px 20px 28px;color:var(--mut);font-size:14px;max-width:110ch}
+.foot strong{color:var(--ink)}
+@media (max-width:900px){.wrap{grid-template-columns:minmax(0,1fr)}.map{height:62vh;min-height:420px}#panel{max-height:none}.tg{margin-left:0}}
+</style>
+
+<style>
+.pbtn{margin-top:14px;font:700 14px var(--sans);background:var(--green);color:#fff;border:0;border-radius:999px;padding:9px 16px;cursor:pointer}
+.pbtn:focus-visible,.dx:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+dialog#dlg{width:min(400px,calc(100vw - 32px));max-height:88vh;padding:0;border:1px solid var(--line);border-radius:14px;background:var(--card);color:var(--ink);overflow:auto}
+dialog#dlg::backdrop{background:rgba(0,30,22,.55)}
+.dh{display:flex;gap:14px;align-items:center;padding:18px 20px 14px;border-bottom:4px solid var(--red)}
+.av{flex:none;width:76px;height:76px;border-radius:50%;background:var(--green);color:var(--yel);display:grid;place-items:center;font:700 26px var(--serif);overflow:hidden;border:3px solid var(--red)}
+.av img{width:100%;height:100%;object-fit:cover}
+.dh h2{font-family:var(--serif);font-size:22px;line-height:1.2;margin:0}
+.dh p{margin:2px 0 0;color:var(--mut)}
+.dx{margin-left:auto;align-self:flex-start;border:1px solid var(--line);background:var(--card);color:var(--ink);width:36px;height:36px;border-radius:8px;font-size:20px;cursor:pointer}
+.dk[hidden]{display:none}.dk{display:flex;flex-wrap:wrap;gap:6px 14px;padding:10px 20px 0;font-size:13px;color:var(--mut)}
+.dk i{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:5px;vertical-align:-1px}
+ol.tl{list-style:none;margin:0;padding:12px 20px 8px 34px;position:relative}
+ol.tl::before{content:"";position:absolute;left:25px;top:18px;bottom:18px;width:3px;background:var(--line)}
+ol.tl li{position:relative;margin:0 0 12px;padding-left:10px}
+ol.tl li::before{content:"";position:absolute;left:-15px;top:5px;width:13px;height:13px;border-radius:50%;background:var(--c);border:2px solid var(--card);box-shadow:0 0 0 1px var(--c)}
+ol.tl .w{font-weight:700;font-size:13.5px;color:var(--mut)}
+ol.tl .t{display:block}
+ol.tl li.p{background:color-mix(in srgb,var(--yel) 30%,var(--card));border-radius:8px;padding:6px 10px}
+ol.tl li.p::before{border-radius:3px;left:-15px}
+.dn{padding:2px 20px 18px;font-size:13.5px;color:var(--mut)}
+#pop{position:absolute;z-index:6;width:300px;max-width:calc(100% - 16px);background:var(--card);border:1px solid var(--line);border-radius:12px;box-shadow:0 10px 30px rgba(0,30,22,.28);overflow:hidden}
+#pop[hidden]{display:none}
+#pop .dh{padding:12px 12px 10px;gap:10px}
+#pop .av{width:56px;height:56px;font-size:20px}
+#pop .dh h2{font-size:17px}
+#pop .dh p{font-size:13px}
+#pop .dx{width:30px;height:30px;font-size:18px}
+#pop ol.tl{padding:10px 14px 2px 30px}
+#pop ol.tl::before{left:21px}
+#pop ol.tl li{margin-bottom:8px}
+#pop ol.tl .w{font-size:12.5px}
+#pop ol.tl .t{font-size:14.5px}
+#pop .dn{padding:0 14px 12px;font-size:12.5px}
+</style>
+<style>
+/* lebar kolom artikel; peta dipas ke muatannya */
+.top,.bar,.legend,.wrap,.foot{max-width:780px;margin-left:auto;margin-right:auto}
+.top{padding:14px 16px 8px}
+.top h1{font-size:clamp(20px,3vw,26px)}
+.top p{font-size:15px}
+.bar{padding:10px 16px}
+.legend{padding:0 16px 10px;font-size:12.5px}
+.wrap{grid-template-columns:minmax(0,1fr);padding:0 16px 12px}
+.map{height:auto;min-height:0;aspect-ratio:1480/1255}
+#panel{max-height:none}
+.foot{padding:4px 16px 24px;font-size:13.5px}
+.top{border-bottom:0}
+body{border-top:4px solid var(--green)}
+@media (max-width:700px){.map{aspect-ratio:4/5}.tg{margin-left:0}}
+</style>
+<p class="foot"><strong>Cara membaca.</strong> Panah menunjuk dari pemilik ke yang dimiliki. Status politically exposed person (PEP) adalah penanda risiko, bukan tuduhan pelanggaran. Duduk di dewan komisaris induk usaha tidak berarti ikut memutuskan penugasan Cipanas; kami tidak menemukan bukti keterlibatan semacam itu. Data pengurus dan pemegang saham berasal dari profil perseroan di AHU Kementerian Hukum yang diminta pada 18 September 2026, ditambah laporan tahunan dan keterbukaan informasi DSSA.</p>
+
+<script>
+(function(){
+"use strict";
+var NODES=[
+ {id:"franky",k:"own",g:"sm",x:400,y:80,w:220,h:66,l:["Franky Oesman","Widjaja"],fill:"#ffffff",stroke:"#006a54",ink:"#13211c"},
+ {id:"smart",k:"ext",g:"sm",x:105,y:80,w:190,h:66,l:["SMART Tbk","Sinar Mas Agro Resources"],fill:"#e7ece9",stroke:"#8b9a94",ink:"#13211c"},
+ {id:"sinarmas",k:"co",g:"sm",x:400,y:200,w:230,h:62,l:["PT Sinar Mas"],fill:"#006a54",stroke:"#004d3d",ink:"#ffffff"},
+ {id:"smt",k:"co",g:"sm",x:400,y:320,w:230,h:62,l:["PT Sinar Mas Tunggal"],fill:"#006a54",stroke:"#004d3d",ink:"#ffffff"},
+ {id:"dssa",k:"co",g:"sm",x:400,y:440,w:250,h:66,l:["PT Dian Swastatika","Sentosa Tbk (DSSA)"],fill:"#006a54",stroke:"#004d3d",ink:"#ffffff"},
+ {id:"dssr",k:"co",g:"sm",x:400,y:560,w:250,h:66,l:["PT Daya Sentosa Sakti","Renewables (DSSR)"],fill:"#006a54",stroke:"#004d3d",ink:"#ffffff"},
+ {id:"ddms",k:"co",g:"sm",x:400,y:680,w:250,h:62,l:["PT DSSR Daya Mas Sakti"],fill:"#006a54",stroke:"#004d3d",ink:"#ffffff"},
+ {id:"lopez",k:"own",g:"edc",x:1000,y:80,w:220,h:66,l:["Keluarga Lopez","(Filipina)"],fill:"#ffffff",stroke:"#b9a500",ink:"#13211c"},
+ {id:"fph",k:"co",g:"edc",x:1000,y:230,w:230,h:66,l:["First Philippine","Holdings (FPH)"],fill:"#f6e779",stroke:"#b9a500",ink:"#2b2600"},
+ {id:"firstgen",k:"co",g:"edc",x:1000,y:380,w:230,h:66,l:["First Gen","Corporation"],fill:"#f6e779",stroke:"#b9a500",ink:"#2b2600"},
+ {id:"edc",k:"co",g:"edc",x:1000,y:530,w:230,h:66,l:["Energy Development","Corp. (EDC)"],fill:"#f6e779",stroke:"#b9a500",ink:"#2b2600"},
+ {id:"prehc",k:"oth",g:"edc",x:1290,y:530,w:190,h:66,l:["PREHC","(Macquarie & GIC)"],fill:"#fff6bf",stroke:"#b9a500",ink:"#2b2600",dash:1},
+ {id:"fggi",k:"co",g:"edc",x:1000,y:680,w:250,h:66,l:["PT FirstGen Geothermal","Indonesia (FGGI)"],fill:"#f6e779",stroke:"#b9a500",ink:"#2b2600"},
+ {id:"dmbs",k:"core",g:"core",x:700,y:830,w:260,h:66,l:["PT Daya Mas Bumi","Sentosa (DMBS)"],fill:"#003d30",stroke:"#f6e779",ink:"#ffffff"},
+ {id:"dmes",k:"core",g:"core",x:700,y:960,w:240,h:66,l:["PT Daya Mas Eka","Sakti (DMES)"],fill:"#003d30",stroke:"#f6e779",ink:"#ffffff"},
+ {id:"dmge",k:"core",g:"core",x:700,y:1090,w:250,h:66,l:["PT Daya Mas Geopatra","Energi (DMGE)"],fill:"#003d30",stroke:"#f6e779",ink:"#ffffff"},
+ {id:"dmgp",k:"target",g:"core",x:700,y:1240,w:300,h:88,l:["PT Daya Mas Geopatra","Pangrango (DMGP)"],fill:"#003d30",stroke:"#f6e779",ink:"#ffffff"},
+ {id:"other",k:"oth",g:"core",x:1040,y:960,w:230,h:66,l:["5 wilayah lain","(Cisolok, Nage, dst.)"],fill:"#e4f0ec",stroke:"#006a54",ink:"#13211c",dash:1},
+ {id:"pms",k:"hist",g:"hist",x:1000,y:1090,w:190,h:66,l:["PT DSSP Power Mas","Sejahtera (PMS)"],fill:"none",stroke:"#8b9a94",ink:"#7b8c85",dash:1},
+ {id:"gsep",k:"hist",g:"hist",x:1010,y:1210,w:200,h:66,l:["PT Geopatra Solusindo","Energi Pratama"],fill:"none",stroke:"#8b9a94",ink:"#7b8c85",dash:1},
+ {id:"gatot",k:"pep",g:"pep",x:330,y:1020,w:200,h:66,l:["Gatot Eddy","Pramono"],fill:"#e63946",stroke:"#a8202c",ink:"#ffffff"},
+ {id:"sutij",k:"pep",g:"pep",x:95,y:380,w:170,h:66,l:["F.X. Sutijastoto"],fill:"#e63946",stroke:"#a8202c",ink:"#ffffff"},
+ {id:"evita",k:"pep",g:"pep",x:95,y:470,w:170,h:66,l:["Evita Herawati","Legowo"],fill:"#e63946",stroke:"#a8202c",ink:"#ffffff"},
+ {id:"simanj",k:"pep2",g:"pep",x:95,y:560,w:170,h:66,l:["Robert Arthur","Simanjuntak"],fill:"#fbd9dc",stroke:"#e63946",ink:"#3a0b10",dash:1}
+];
+var EDGES=[
+ {a:"franky",b:"sinarmas",c:"sm",lab:"pengendali",dash:1,w:2.5},
+ {a:"sinarmas",b:"smt",c:"sm",lab:"pemegang saham",w:2.5},
+ {a:"smt",b:"dssa",c:"sm",lab:"59,9%",w:5},
+ {a:"dssa",b:"dssr",c:"sm",lab:"anak usaha",w:3},
+ {a:"dssr",b:"ddms",c:"sm",lab:"99,999%",w:5},
+ {a:"ddms",b:"dmbs",c:"sm",lab:"50%",w:8,f:.5},
+ {a:"lopez",b:"fph",c:"edc",lab:"mengendalikan",dash:1,w:2.5},
+ {a:"fph",b:"firstgen",c:"edc",lab:"anak usaha",w:3},
+ {a:"firstgen",b:"edc",c:"edc",lab:"65% suara",w:5},
+ {a:"prehc",b:"edc",c:"edc",lab:"34,9%",dash:1,w:3,f:.5},
+ {a:"edc",b:"fggi",c:"edc",lab:"anak usaha",w:3},
+ {a:"fggi",b:"dmbs",c:"edc",lab:"50%",w:8,f:.5},
+ {a:"dmbs",b:"dmes",c:"core",lab:"induk",w:5},
+ {a:"dmes",b:"dmge",c:"core",lab:"≈100%",w:7},
+ {a:"dmge",b:"dmgp",c:"core",lab:"≈100%",w:7},
+ {a:"dmes",b:"other",c:"core",lab:"induk",dash:1,w:2.5},
+ {a:"pms",b:"dmge",c:"hist",lab:"99,01%",dash:1,w:3,hist:1},
+ {a:"gsep",b:"dmge",c:"hist",lab:"0,99%",dash:1,w:2,hist:1,f:.45},
+ {a:"franky",b:"smart",c:"ext",lab:"Pres. Komisaris",dash:1,w:2},
+ {a:"gatot",b:"dmgp",c:"pep",lab:"Wakil Presdir",w:3,f:.5},
+ {a:"gatot",b:"dmes",c:"pep",lab:"Wakil Presdir",w:3,f:.5},
+ {a:"gatot",b:"dmbs",c:"pep",lab:"Wakil Presdir",w:3,f:.5},
+ {a:"gatot",b:"smart",c:"pep",lab:"Direktur (2025)",dash:1,w:2.5,curve:1,lx:-20,ly:640},
+ {a:"sutij",b:"dssa",c:"pep",lab:"Komisaris",w:3,f:.5},
+ {a:"evita",b:"dssa",c:"pep",lab:"Komisaris",w:3,f:.5},
+ {a:"simanj",b:"dssa",c:"pep",lab:"Komisaris",dash:1,w:2.5,f:.5}
+];
+var COL={sm:"#006a54",edc:"#b9a500",core:"#003d30",pep:"#e63946",hist:"#8b9a94",ext:"#8b9a94"};
+var DET={
+ franky:{tag:"Pengendali individual",sub:"Presiden Komisaris DSSA",rows:[
+  ["Hubungan",["Tercatat sebagai pengendali individual DSSA di laporan tahunan DSSA 2025.","Rantai ke bawah: PT Sinar Mas, PT Sinar Mas Tunggal (59,9% saham DSSA), DSSA, lalu DMBS."]],
+  ["Jabatan",["Presiden Komisaris DSSA.","Presiden Komisaris SMART sejak 2003."]]],
+  src:["Laporan Tahunan DSSA 2025","AHU: profil PT Sinar Mas dan PT Sinar Mas Tunggal"]},
+ smart:{tag:"Perusahaan terkait",sub:"Perusahaan sawit di grup Sinar Mas",rows:[
+  ["Hubungan",["Bukan bagian dari rantai kepemilikan DMGP. Kami tidak menemukan hubungan kepemilikan langsung dengan DMGP atau kewenangan atas proyek panas bumi.","Franky Oesman Widjaja menjabat Presiden Komisaris SMART sejak 2003."]],
+  ["Pengurus terkait",["Gatot Eddy Pramono: Direktur sejak 16 Juni 2025 (keamanan dan manajemen risiko).","Robert Arthur Simanjuntak: anggota komite audit sejak 2021."]]],
+  src:["Laporan Tahunan DSSA 2025","Pemberitaan penunjukan Gatot di SMART, Juni 2025"]},
+ sinarmas:{tag:"Jalur Sinar Mas",sub:"Induk di atas PT Sinar Mas Tunggal",rows:[["Hubungan",["Pemegang saham PT Sinar Mas Tunggal."]]],src:["AHU: profil perseroan PT Sinar Mas"]},
+ smt:{tag:"Jalur Sinar Mas",sub:"Pemegang 59,9% saham DSSA",rows:[["Hubungan",["Pemegang saham pengendali DSSA dengan kepemilikan 59,9%."]]],src:["AHU: profil PT Sinar Mas Tunggal","Laporan Tahunan DSSA 2025"]},
+ dssa:{tag:"Jalur Sinar Mas",sub:"Perusahaan tercatat di Bursa Efek Indonesia",rows:[
+  ["Peran di proyek",["Mendirikan DMGE pada 18 Februari 2022, empat pekan setelah wilayah kerja Cipanas ditetapkan ESDM (21 Januari 2022).","Sejak 28 Oktober 2025 memegang 50% DMBS lewat DSSR dan DDMS."]],
+  ["Bisnis utama",["Batu bara lewat Golden Energy Mines (GEMS): 89,1% pendapatan konsolidasi 2025 (sumber: Investor Daily)."]],
+  ["Dewan komisaris",["Franky Oesman Widjaja (Presiden Komisaris), Handhianto Suryo Kentjono.","Komisaris Independen: Evita Herawati Legowo, F.X. Sutijastoto, Hendrikus Passagi, Robert Arthur Simanjuntak."]]],
+  note:"DSSA menyatakan tidak menghadapi perkara hukum yang material pada 2025. Itu klaim perusahaan.",
+  src:["Laporan Tahunan DSSA 2025","Keterbukaan Informasi DSSA, 28 November 2023","AHU: profil perseroan DSSA"]},
+ dssr:{tag:"Jalur Sinar Mas",sub:"Holding energi terbarukan DSSA",rows:[["Hubungan",["Induk PT DSSR Daya Mas Sakti (99,999%)."]]],src:["AHU: profil Daya Sentosa Sakti Renewables","Laporan keuangan DSSA kuartal I 2026"]},
+ ddms:{tag:"Jalur Sinar Mas",sub:"Pihak Sinar Mas dalam kemitraan dengan First Gen",rows:[
+  ["Hubungan",["Memegang 50% DMBS.","Juga memegang 99,999% PT Daya Mas Bittuang Geothermal dan PT Daya Mas Papandayan Geothermal."]],
+  ["Kemitraan",["Kemitraan dengan PT FirstGen Geothermal Indonesia diteken 26 Agustus 2025 di Jakarta dan diresmikan 28 Oktober 2025. Nilai total Rp977,546 miliar."]]],
+  src:["Laporan Tahunan DSSA 2025","Laporan keuangan DSSA kuartal I 2026","Manila Bulletin, 27 Agustus 2025"]},
+ lopez:{tag:"Pengendali di sisi EDC",sub:"Grup bisnis keluarga di Filipina",rows:[
+  ["Siapa mereka",["Salah satu keluarga bisnis paling berpengaruh di Filipina. Lewat Lopez Holdings dan First Philippine Holdings, grup ini menaungi jaringan televisi ABS-CBN, First Gen, dan pengembang properti Rockwell.","Federico \"Piki\" Lopez menjabat Chairman dan CEO First Gen dan EDC."]],
+  ["Kendali di EDC",["Rantainya: Lopez Inc. mengendalikan Lopez Holdings, yang memegang 60,67% FPH, yang mengendalikan First Gen, yang memegang 65% hak suara EDC (Rappler).","Kendali utuh di setiap lapis, tetapi kepentingan ekonomi akhir keluarga di EDC sekitar 10% (hitungan Rappler)."]],
+  ["Kabar 2026",["Para sepupu generasi ketiga berseteru soal siapa yang memimpin kerajaan bisnis Lopez, sampai ke pengadilan (Rappler)."]],
+  ["Catatan sejarah",["1972: rezim Marcos menutup ABS-CBN dan menyita bisnis keluarga ini; dikembalikan setelah 1986.","Juli 2020: komite DPR Filipina menolak memperbarui waralaba ABS-CBN, 70 lawan 11."]]],
+  src:["Rappler: Piki Lopez ring-fences the Lopez Holdings board (2026)","Rappler: The company the Lopezes gave up Meralco for (2026)","Philstar, 25 April 2023","Manila Bulletin, 27 Agustus 2025","Wikipedia: Lopez Holdings Corporation"]},
+ fph:{tag:"Jalur EDC / First Gen",sub:"Induk usaha energi keluarga Lopez",rows:[["Hubungan",["Perusahaan induk milik dan dikendalikan keluarga Lopez; menaungi First Gen."]]],src:["Wikipedia: Energy Development Corporation","Philstar, 25 April 2023"]},
+ firstgen:{tag:"Jalur EDC / First Gen",sub:"Perusahaan energi di Filipina",rows:[["Hubungan",["Induk EDC.","Kapasitas gabungan 3.675 MW dari panas bumi, angin, air, surya, dan gas.","Agustus 2026: KKR mengajukan tawaran atas First Gen, termasuk membeli saham publik dan mendelisting-nya."]]],src:["BusinessWorld, Agustus 2025","Rappler: Making sense of KKR's offer on First Gen (2026)"]},
+ edc:{tag:"Jalur EDC / First Gen",sub:"Produsen panas bumi terbesar di Filipina",rows:[
+  ["Siapa yang mengendalikan",["First Gen (lewat kendaraannya, Red Vulcan) memegang 65% hak suara tetapi hanya sekitar 45,8% kepentingan ekonomi. Rappler menghitung kepentingan ekonomi akhir Lopez Inc. di EDC hanya sekitar 10%, sementara kendalinya utuh.","PREHC (kendaraan Macquarie dan GIC) memegang 34,9% hak suara dan sekitar 54% kepentingan ekonomi.","Pengendali akhir: kelompok Lopez lewat First Gen dan FPH. Macquarie dan GIC adalah pemilik ekonomi minoritas yang besar.","EDC tidak tercatat di bursa sejak 2018."]],
+  ["Kabar 2026",["Juli 2026: PT Barito Renewables Energy (BREN), milik grup Barito Pacific, mengajukan tawaran tidak mengikat dan tidak diminta sekitar US$5 miliar. First Gen mengonfirmasinya ke bursa pada 15 Juli. Rappler kemudian menyebut tawaran itu gagal; FPH menolaknya.","Rappler (29 September 2026) menulis Barito ingin memiliki EDC, sementara Sinar Mas ingin membangun bersama EDC."]],
+  ["Indonesia",["Masuk lewat kemitraan dengan Sinar Mas untuk enam wilayah, target 440 MW, rencana investasi sekitar US$80 juta.","Indonesia pasar baru bagi EDC."]],
+  ["Rekam jejak di Filipina",["Gunung Apo: rencana pembangkit pada 1980-an, saat EDC masih milik negara, menghadapi perlawanan keras; belakangan suku Manobo memberi izin 25 tahun dengan imbalan royalti.","Gunung Kanlaon: gereja dan koalisi warga menghadang perluasan ke zona penyangga taman alam.","Negros Oriental, 2016: kekhawatiran perluasan merambah Gunung Talinis; EDC membantah."]]],
+  src:["Rappler: Why everyone wants a piece of the Lopez group's EDC (29 Sep 2026)","Rappler: An Indonesian billionaire wants EDC (Jul 2026)","InsiderPH, 30 Juli 2026","ThinkGeoEnergy (mengutip Business Inquirer)","Mongabay, Desember 2021","GMA News","Inquirer","Manila Bulletin, 22 Agustus 2016"]},
+  prehc:{tag:"Pemegang saham EDC",sub:"Kendaraan investasi Macquarie dan GIC",rows:[
+  ["Kepemilikan di EDC",["34,9% hak suara, sekitar 54% kepentingan ekonomi. Masuk 2017 lewat tender offer sekitar US$1,3 miliar.","Pemilik ekonomi minoritas yang besar; bukan pengendali."]],
+  ["Siapa mereka",["Macquarie: grup keuangan asal Australia (lewat Macquarie Asset Management). Porsinya di patungan ini sekitar 60%.","GIC: dana kekayaan negara Singapura."]],
+  ["Catatan hukum Macquarie di Australia",["Apr 2024: Pengadilan Federal menjatuhkan denda A$10 juta pada Macquarie Bank karena gagal mencegah penarikan biaya tak sah oleh penasihat keuangan.","Sep 2024: denda rekor A$4,995 juta dari ASIC karena membiarkan pesanan mencurigakan di pasar listrik berjangka.","2025: Macquarie Securities setuju membayar A$35 juta untuk pelanggaran pelaporan short-sale (menunggu persetujuan pengadilan)."]],
+  ["Rencana jual",["Macquarie dikabarkan menunjuk penasihat untuk menjual sahamnya di EDC."]]],
+  note:"Perkara di atas menyangkut Macquarie Bank dan Macquarie Securities, bukan unit pengelola dana yang memegang EDC. PEP berlaku untuk orang, bukan perusahaan; belum ada individu di Macquarie yang terkait proyek ini.",
+  src:["Rappler (2026)","InsiderPH, 30 Juli 2026","Infralogic (mengutip laporan tahunan EDC 2024)","ASIC 24-080MR, 24-211MR, 25-311MR","Business Inquirer, Oktober 2017"]},
+ fggi:{tag:"Jalur EDC / First Gen",sub:"Wahana EDC di Indonesia",rows:[["Hubungan",["Anak usaha EDC.","Memegang 50% DMBS sejak kemitraan 28 Oktober 2025."]]],src:["Liputan6 / Bisnis, Agustus 2025","Laporan Tahunan DSSA 2025"]},
+ dmbs:{tag:"Titik temu",sub:"Holding patungan 50:50",rows:[
+  ["Kepemilikan",["50% DSSA lewat DDMS, 50% First Gen lewat FGGI."]],
+  ["Fungsi",["Menaungi perusahaan non-operator dan operator proyek untuk enam wilayah panas bumi. Dibentuk lewat kemitraan 28 Oktober 2025."]],
+  ["Di luar rantai",["Memegang masing-masing 1 lembar saham di DMGE dan DMGP."]],
+  ["Pengurus terkait",["Gatot Eddy Pramono: Wakil Presiden Direktur."]]],
+  src:["Laporan Tahunan DSSA 2025","AHU: profil DMBS dan DMGP"]},
+ dmes:{tag:"Perusahaan proyek",sub:"Holding di bawah DMBS",rows:[
+  ["Fungsi",["Menaungi perusahaan non-operator: DMGE (Cipanas), Cisolok, Nage, Graho Nyabu, Bora Pulu, dan Koto Sani."]],
+  ["Pengurus terkait",["Gatot Eddy Pramono: Wakil Presiden Direktur."]]],
+  src:["Laporan Tahunan DSSA 2025","AHU: profil DMES"]},
+ dmge:{tag:"Perusahaan proyek",sub:"Induk langsung DMGP",rows:[
+  ["Kepemilikan",["DMES 184.141 lembar, DMBS 1 lembar. Modal ditempatkan Rp184,142 miliar (data AHU 20 Juli 2026)."]],
+  ["Riwayat",["Didirikan 18 Februari 2022.","Per November 2023: Gatot belum tercantum di pengurus."]],
+  ["Pengurus tercatat",["Lokita Prasetya (Presiden Direktur); Vicente Martin Yupangco (Presiden Komisaris).","Alex Sutanto, Totok Sugiharto, Marvin Kenneth Seludo Bailon (Komisaris); Daniel Eka Chandra, Edwin Hipe Alcober, Joeffrey Aban Caranto (Direktur)."]]],
+  src:["AHU: profil DMGE","Keterbukaan Informasi DSSA, 28 November 2023"]},
+ dmgp:{tag:"Perusahaan proyek",sub:"Pemegang penugasan eksplorasi panas bumi Cipanas",rows:[
+  ["Peran",["Pemegang penugasan survei pendahuluan dan eksplorasi (PSPE) Cipanas, Cianjur: wilayah 3.180 hektare di kaki Gunung Gede Pangrango."]],
+  ["Penugasan",["Keputusan Menteri Investasi/Kepala BKPM atas nama Menteri ESDM, 15 Juni 2022. Berlaku 3 tahun menurut ESDM.","Potensi 85 MW; rencana PLTP 55 MW, target beroperasi 2030."]],
+  ["Kepemilikan",["DMGE 150.216 lembar, DMBS 1 lembar. Modal ditempatkan Rp150,217 miliar (data AHU 11 September 2026)."]],
+  ["Pengurus tercatat",["Fernando Pasaribu (Presiden Direktur); Gatot Eddy Pramono (Wakil Presiden Direktur).","Daniel Eka Chandra, Edwin Hipe Alcober, Raymundo Jr. Nessia Jarque (Direktur).","Ryan Zapata Velasco (Presiden Komisaris); Totok Sugiharto, Joeffrey Aban Caranto, Lokita Prasetya (Komisaris)."]],
+  ["Kegiatan",["Laporan DSSA Januari 2024: survei geologi dan geofisika, LiDAR, serta pemetaan sosial terhadap 200 warga di Cipendawa, Sindangjaya, dan Sukatani."]]],
+  src:["AHU: profil DMGP (data 11 September 2026)","Kementerian ESDM","Laporan bulanan aktivitas eksplorasi DSSA, Januari 2024"]},
+ other:{tag:"Perusahaan proyek",sub:"Lima wilayah lain dalam kemitraan",rows:[["Isi",["Cisolok (Jawa Barat), Nage (Flores), Graho Nyabu (Jambi), Koto Sani (Sumatera Barat), Bora Pulu (Sulawesi Tengah).","Enam wilayah dengan Cipanas, target 440 MW."]]],src:["Laporan Tahunan DSSA 2025","Eco-Business, 2025"]},
+ pms:{tag:"Struktur lama",sub:"Sebelum Oktober 2025",rows:[
+  ["Hubungan",["Pemegang 99,01% saham DMGE setelah setoran Rp165,912 miliar pada 27 November 2023 (sebelumnya 90%).","99,99% dimiliki PT Daya Anugerah Sejati Utama."]]],
+  src:["Keterbukaan Informasi DSSA, 28 November 2023"]},
+ gsep:{tag:"Struktur lama",sub:"Pemegang saham minoritas DMGE",rows:[
+  ["Hubungan",["Memegang 0,99% saham DMGE (sebelumnya 10%) menurut DSSA; disebut bukan pihak terafiliasi.","Siapa pemilik akhirnya belum diketahui."]]],
+  src:["Keterbukaan Informasi DSSA, 28 November 2023"]},
+ gatot:{tag:"Mantan pejabat negara",sub:"Mantan Wakil Kepala Polri",pep:1,rows:[
+  ["Jabatan negara",["Kapolda Metro Jaya, sebelum 2020.","Wakapolri 2020 sampai 3 Juli 2023 (digantikan Agus Andrianto). Masih Wakapolri saat DMGP menerima penugasan, 15 Juni 2022.","Wakil Komisaris Utama PT Pindad (Persero), 18 Januari 2021 sampai Agustus 2023."]],
+  ["Posisi di perusahaan terkait",["Wakil Presiden Direktur DMGP, DMBS, dan DMES (AHU).","Direktur SMART sejak 16 Juni 2025.","Komisaris Independen PT Terang Dunia Internusa Tbk sejak November 2024; tercantum di komisaris PT Masmindo Dwi Area."]],
+  ["Waktu bergabung",["Tidak tercantum di pengurus DMGE per November 2023, jadi bergabung setelah itu. Tanggal pasti belum diketahui."]]],
+  note:"Pertanyaan terbuka: apa peran seorang mantan Wakapolri di perusahaan eksplorasi yang belum menghasilkan listrik?",
+  src:["AHU: profil DMGP, DMBS, DMES, DMGE","Keterbukaan Informasi DSSA, 28 November 2023","Pemberitaan jabatan Pindad, Terang Dunia, SMART"]},
+ sutij:{tag:"Mantan pejabat negara",sub:"Mantan Direktur Jenderal EBTKE, ESDM",pep:1,rows:[
+  ["Jabatan negara",["Kepala Balitbang ESDM, 2013 sampai 2019.","Direktur Jenderal Energi Baru, Terbarukan, dan Konservasi Energi (EBTKE), 2019 sampai 2020. Direktorat ini membawahi panas bumi.","Komisaris di BUMN: Indonesia Power, lalu Antam sampai 2024."]],
+  ["Posisi di perusahaan terkait",["Komisaris Independen DSSA sejak 6 Oktober 2022, diangkat lagi 25 Juni 2024. Sekitar empat bulan setelah penugasan Cipanas jatuh ke DMGP.","Ketua Komite Manajemen Risiko DSSA."]]],
+  note:"Sudah tidak menjabat di pemerintahan saat wilayah kerja Cipanas ditetapkan, Januari 2022. Kami tidak menemukan bukti ia terlibat dalam penugasan. Tanggal pasti ia berhenti sebagai Dirjen masih perlu dicek.",
+  src:["Laporan Tahunan DSSA 2025"]},
+ evita:{tag:"Mantan pejabat negara",sub:"Mantan Direktur Jenderal Migas, ESDM",pep:1,rows:[
+  ["Jabatan negara",["Staf Ahli Menteri ESDM, 2006 sampai 2008.","Direktur Jenderal Minyak dan Gas Bumi, 2008 sampai 2012.","Komisaris Pertamina, Mei 2010 sampai April 2013."]],
+  ["Posisi di perusahaan terkait",["Komisaris Independen DSSA sejak 16 Mei 2013.","Ketua Dewan Pengawas BPDPKS (dana perkebunan sawit) sejak November 2020."]]],
+  note:"Mengurus migas, bukan panas bumi, dan masuk DSSA jauh sebelum DMGP berdiri, jadi tidak bisa dikaitkan langsung dengan Cipanas.",
+  src:["Laporan Tahunan DSSA 2025"]},
+ simanj:{tag:"Status PEP belum pasti",sub:"Guru besar FEB UI, mantan staf khusus menteri",pep:2,rows:[
+  ["Jabatan negara dan BUMN",["Staf Khusus Menteri Keuangan, 2013 sampai 2019.","Staf Khusus Menteri Riset dan Teknologi/Kepala BRIN, 2019 sampai 2021.","Komisaris Antam, 2014 sampai 2019; Komisaris PTPN VII, 2013 sampai 2014."]],
+  ["Posisi di perusahaan terkait",["Komisaris Independen DSSA sejak 2019; Ketua Komite Nominasi dan Remunerasi.","Anggota komite audit SMART dan Bank Sinarmas."]]],
+  warn:"Staf khusus menteri tidak memegang jabatan struktural, tetapi berada dekat pengambilan keputusan. Apakah ini masuk \"fungsi yang menonjol\" menurut POJK 8/2023 belum dipastikan; kami menunggu penilaian ahli. Ia ditampilkan di sini dengan catatan tersebut.",
+  src:["Laporan Tahunan DSSA 2025"]}
+};
+var PEPWARN="Status PEP adalah penanda risiko, bukan tuduhan pelanggaran. Menjadi komisaris induk usaha tidak berarti ikut memutuskan penugasan Cipanas.";
+var NS="http://www.w3.org/2000/svg";
+var byId={};NODES.forEach(function(n){byId[n.id]=n;});
+var adj={};NODES.forEach(function(n){adj[n.id]={};});
+EDGES.forEach(function(e){adj[e.a][e.b]=1;adj[e.b][e.a]=1;});
+var svg=document.getElementById("svg"),vp=document.getElementById("vp"),map=document.getElementById("map");
+var gE=document.getElementById("edges"),gL=document.getElementById("labels"),gN=document.getElementById("nodes"),defs=document.getElementById("defs");
+var panel=document.getElementById("panel");
+var state={k:1,x:0,y:0,sel:"dmgp",filter:"all"};
+
+function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");}
+function clip(n,dx,dy){var t=Math.min((n.w/2)/Math.abs(dx||1e-6),(n.h/2)/Math.abs(dy||1e-6));return{x:n.x+dx*t,y:n.y+dy*t};}
+var mk="";Object.keys(COL).forEach(function(c){mk+='<marker id="m-'+c+'" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="'+COL[c]+'"/></marker>';});
+defs.innerHTML=mk;
+
+function build(){
+  var e="",l="",n="";
+  EDGES.forEach(function(ed,i){
+    var A=byId[ed.a],B=byId[ed.b];
+    var dx=B.x-A.x,dy=B.y-A.y;
+    var p1=clip(A,dx,dy),p2=clip(B,-dx,-dy);
+    var ux=dx/Math.hypot(dx,dy),uy=dy/Math.hypot(dx,dy);
+    var s={x:p1.x+ux*2,y:p1.y+uy*2},t={x:p2.x-ux*4,y:p2.y-uy*4};
+    var d,lx,ly,f=ed.f==null?.5:ed.f;
+    if(ed.curve){
+      var s2={x:A.x-A.w/2,y:A.y},t2={x:B.x-20,y:B.y+B.h/2+3};
+      d="M"+s2.x+" "+s2.y+" C -130 "+s2.y+", -130 300, "+t2.x+" "+t2.y;
+      lx=ed.lx;ly=ed.ly;
+    }else{
+      d="M"+s.x+" "+s.y+" L"+t.x+" "+t.y;
+      lx=s.x+(t.x-s.x)*f;ly=s.y+(t.y-s.y)*f;
+    }
+    var col=COL[ed.c];
+    e+='<g class="edge'+(ed.hist?" hist":"")+'" data-a="'+ed.a+'" data-b="'+ed.b+'"><path d="'+d+'" stroke="'+col+'" stroke-width="'+ed.w+'"'+(ed.dash?' stroke-dasharray="7 6"':'')+' marker-end="url(#m-'+ed.c+')" opacity="'+(ed.c==="hist"||ed.c==="ext"?.8:.9)+'"/></g>';
+    var w=ed.lab.length*6.7+14;
+    l+='<g class="elab'+(ed.hist?" hist":"")+'" data-a="'+ed.a+'" data-b="'+ed.b+'"><rect x="'+(lx-w/2)+'" y="'+(ly-11)+'" width="'+w+'" height="22" rx="11"/><text x="'+lx+'" y="'+(ly+4.5)+'">'+esc(ed.lab)+'</text></g>';
+  });
+  NODES.forEach(function(nd){
+    var cls="node"+(nd.g==="hist"?" hist":"");
+    var shape;
+    var ds=nd.dash?' stroke-dasharray="7 5"':'';
+    var sw=nd.k==="target"?6:(nd.k==="own"?3.5:2.5);
+    shape='<rect x="'+(nd.x-nd.w/2)+'" y="'+(nd.y-nd.h/2)+'" width="'+nd.w+'" height="'+nd.h+'" rx="'+(nd.k==="pep"||nd.k==="pep2"?33:14)+'" fill="'+nd.fill+'" stroke="'+nd.stroke+'" stroke-width="'+sw+'"'+ds+'/>';
+    var txt="";
+    if(nd.l.length===1){txt='<text class="l1" x="'+nd.x+'" y="'+(nd.y+7)+'" text-anchor="middle" fill="'+nd.ink+'">'+esc(nd.l[0])+'</text>';}
+    else{txt='<text class="l1" x="'+nd.x+'" y="'+(nd.y-3)+'" text-anchor="middle" fill="'+nd.ink+'">'+esc(nd.l[0])+'</text><text class="l2" x="'+nd.x+'" y="'+(nd.y+19)+'" text-anchor="middle" fill="'+nd.ink+'">'+esc(nd.l[1])+'</text>';}
+    var badge=nd.k==="pep2"?'<circle cx="'+(nd.x+nd.w/2-10)+'" cy="'+(nd.y-nd.h/2+10)+'" r="12" fill="#e63946"/><text x="'+(nd.x+nd.w/2-10)+'" y="'+(nd.y-nd.h/2+16)+'" text-anchor="middle" font-size="16" font-weight="700" fill="#fff" style="font-family:var(--sans)">?</text>':'';
+    n+='<g class="'+cls+'" data-id="'+nd.id+'" tabindex="0" role="button" aria-label="'+esc(nd.l.join(" "))+'">'+shape+txt+badge+'</g>';
+  });
+  gE.innerHTML=e;gL.innerHTML=l;gN.innerHTML=n;
+}
+
+function visibleSet(){
+  var f=state.filter,v={};
+  NODES.forEach(function(n){
+    if(f==="all")v[n.id]=1;
+    else if(f==="sm"&&(n.g==="sm"||n.g==="core"))v[n.id]=1;
+    else if(f==="edc"&&(n.g==="edc"||n.g==="core"))v[n.id]=1;
+    else if(f==="pep"&&n.g==="pep")v[n.id]=1;
+  });
+  if(f==="pep"){Object.keys(v).slice().forEach(function(id){Object.keys(adj[id]).forEach(function(o){v[o]=1;});});}
+  if(f==="sm"||f==="edc"){v.hist=1;v.pms=1;v.gsep=1;}
+  return v;
+}
+function applyFilter(){
+  var v=visibleSet();
+  [].forEach.call(gN.children,function(g){g.classList.toggle("f-dim",!v[g.dataset.id]);});
+  [].forEach.call(gE.children,function(g){g.classList.toggle("f-dim",!(v[g.dataset.a]&&v[g.dataset.b]));});
+  [].forEach.call(gL.children,function(g){g.classList.toggle("f-dim",!(v[g.dataset.a]&&v[g.dataset.b]));});
+}
+function hover(id){
+  var on=!!id;
+  [].forEach.call(gN.children,function(g){g.classList.toggle("h-dim",on&&g.dataset.id!==id&&!adj[id][g.dataset.id]);});
+  [].forEach.call(gE.children,function(g){g.classList.toggle("h-dim",on&&g.dataset.a!==id&&g.dataset.b!==id);});
+  [].forEach.call(gL.children,function(g){g.classList.toggle("h-dim",on&&g.dataset.a!==id&&g.dataset.b!==id);});
+}
+function relButtons(id){
+  var ids=Object.keys(adj[id]);
+  if(!ids.length)return"";
+  return '<h3>Terhubung dengan</h3><div class="rel">'+ids.map(function(o){return '<button type="button" data-go="'+o+'">'+esc(byId[o].l.join(" "))+'</button>';}).join("")+'</div>';
+}
+function render(id){
+  state.sel=id;
+  [].forEach.call(gN.children,function(g){g.classList.toggle("sel",g.dataset.id===id);});
+  var d=DET[id],n=byId[id],h="";
+  h+='<span class="tag">'+esc(d.tag)+'</span><h2>'+esc(n.l.join(" "))+'</h2><p class="sub">'+esc(d.sub)+'</p>';
+  d.rows.forEach(function(r){
+    h+='<h3>'+esc(r[0])+'</h3>';
+    if(Array.isArray(r[1]))h+='<ul>'+r[1].map(function(x){return '<li>'+esc(x)+'</li>';}).join("")+'</ul>';else h+='<p>'+esc(r[1])+'</p>';
+  });
+  if(d.note)h+='<h3>Catatan</h3><p>'+esc(d.note)+'</p>';
+  if(d.warn)h+='<div class="warn"><strong>Penting.</strong> '+esc(d.warn)+'</div>';
+  if(d.pep===1)h+='<div class="warn">'+esc(PEPWARN)+'</div>';
+  h+=relButtons(id);
+  h+='<h3>Sumber</h3><p class="src">'+d.src.map(esc).join("; ")+'</p>';
+  panel.innerHTML=h;
+}
+
+/* pan dan zoom */
+var kmin=.2;
+function clampPan(){
+  var B=REG.all,cw=map.clientWidth,ch=map.clientHeight,k=state.k;
+  var w=B.w*k,h=B.h*k;
+  state.x=w<=cw?(cw-w)/2-B.x*k:Math.min(-B.x*k,Math.max(cw-(B.x+B.w)*k,state.x));
+  state.y=h<=ch?(ch-h)/2-B.y*k:Math.min(-B.y*k,Math.max(ch-(B.y+B.h)*k,state.y));
+}
+function apply(){clampPan();if(typeof pop!=="undefined")pop.hidden=true;vp.style.transform="translate("+state.x+"px,"+state.y+"px) scale("+state.k+")";}
+function fit(r,pad){
+  var cw=map.clientWidth,ch=map.clientHeight;kmin=Math.min(cw/REG.all.w,ch/REG.all.h);
+  var k=Math.min(cw/r.w,ch/r.h)*(pad||.94);
+  k=Math.max(kmin,Math.min(1.6,k));
+  state.k=k;state.x=(cw-r.w*k)/2-r.x*k;state.y=(ch-r.h*k)/2-r.y*k;apply();
+}
+var REG={all:{x:-80,y:40,w:1480,h:1255},sm:{x:-80,y:30,w:640,h:740},edc:{x:620,y:30,w:790,h:830},pep:{x:-80,y:330,w:900,h:760}};
+function zoomAt(f,cx,cy){
+  var nk=Math.max(kmin,Math.min(2.2,state.k*f)),r=nk/state.k;
+  state.x=cx-(cx-state.x)*r;state.y=cy-(cy-state.y)*r;state.k=nk;apply();
+}
+var pts={},moved=0,last=null,pinch=0,startNode=null;
+svg.addEventListener("pointerdown",function(e){
+  pts[e.pointerId]={x:e.clientX,y:e.clientY};moved=0;last={x:e.clientX,y:e.clientY};
+  startNode=e.target.closest("[data-id]");
+  if(Object.keys(pts).length===2){var a=Object.values(pts);pinch=Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y);}
+});
+svg.addEventListener("pointermove",function(e){
+  if(!pts[e.pointerId])return;
+  pts[e.pointerId]={x:e.clientX,y:e.clientY};
+  var ks=Object.keys(pts);
+  if(ks.length===2){
+    var a=pts[ks[0]],b=pts[ks[1]],d=Math.hypot(a.x-b.x,a.y-b.y);
+    if(pinch){var rc=map.getBoundingClientRect();svg.classList.add("drag");zoomAt(d/pinch,(a.x+b.x)/2-rc.left,(a.y+b.y)/2-rc.top);}
+    pinch=d;moved=9;return;
+  }
+  var dx=e.clientX-last.x,dy=e.clientY-last.y;
+  moved+=Math.abs(dx)+Math.abs(dy);
+  if(moved>6){if(!svg.hasPointerCapture(e.pointerId)){try{svg.setPointerCapture(e.pointerId);}catch(x){}}closePop();svg.classList.add("drag");state.x+=dx;state.y+=dy;apply();}
+  last={x:e.clientX,y:e.clientY};
+});
+function up(e){delete pts[e.pointerId];pinch=0;svg.classList.remove("drag");last=null;}
+svg.addEventListener("pointerup",up);svg.addEventListener("pointercancel",up);
+svg.addEventListener("wheel",function(e){e.preventDefault();var rc=map.getBoundingClientRect();svg.classList.add("drag");zoomAt(e.deltaY<0?1.12:.89,e.clientX-rc.left,e.clientY-rc.top);clearTimeout(up.t);up.t=setTimeout(function(){svg.classList.remove("drag");},120);},{passive:false});
+svg.addEventListener("click",function(e){
+  if(moved>6)return;
+  var g=e.target.closest("[data-id]")||startNode;
+  if(!g||!TL[g.dataset.id])closePop();
+  if(g){render(g.dataset.id);if(TL[g.dataset.id]){openTL(g.dataset.id,g);}else panel.scrollIntoView({block:"nearest",behavior:"smooth"});}
+});
+svg.addEventListener("keydown",function(e){
+  if(e.key==="Enter"||e.key===" "){var g=e.target.closest("[data-id]");if(g){e.preventDefault();render(g.dataset.id);if(TL[g.dataset.id]){openTL(g.dataset.id,g);}}}
+});
+svg.addEventListener("mouseover",function(e){var g=e.target.closest("[data-id]");hover(g?g.dataset.id:null);});
+svg.addEventListener("mouseleave",function(){hover(null);});
+svg.addEventListener("focusin",function(e){var g=e.target.closest("[data-id]");if(g)hover(g.dataset.id);});
+svg.addEventListener("focusout",function(){hover(null);});
+panel.addEventListener("click",function(e){var b=e.target.closest("[data-go]");if(b)render(b.dataset.go);});
+document.getElementById("zin").onclick=function(){zoomAt(1.25,map.clientWidth/2,map.clientHeight/2);};
+document.getElementById("zout").onclick=function(){zoomAt(.8,map.clientWidth/2,map.clientHeight/2);};
+document.getElementById("zfit").onclick=function(){setFilter("all");};
+function setFilter(f){
+  state.filter=f;
+  [].forEach.call(document.querySelectorAll(".chip"),function(c){c.setAttribute("aria-pressed",String(c.dataset.f===f));});
+  applyFilter();fit(REG[f]);
+}
+[].forEach.call(document.querySelectorAll(".chip"),function(c){c.addEventListener("click",function(){setFilter(c.dataset.f);});});
+document.getElementById("hist").addEventListener("change",function(e){svg.classList.toggle("hist-off",!e.target.checked);});
+
+
+var PHOTO={"gatot": "data:image/jpeg;base64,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", "sutij": "data:image/jpeg;base64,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", "evita": "data:image/jpeg;base64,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"}; /* isi foto sendiri: PHOTO.gatot="data:image/jpeg;base64,..." (jangan hotlink) */
+var PR=[["21 Jan 2022","WKP Cipanas ditetapkan ESDM (SK 6.K/EK.04/DJE/2022)","p",2022.05],["15 Jun 2022","Penugasan survei dan eksplorasi Cipanas jatuh ke DMGP","p",2022.45],["28 Okt 2025","Kemitraan Sinar Mas dan EDC diresmikan lewat DMBS","p",2025.82]];
+var TL={
+ gatot:{ini:"GE",items:[["Sebelum 2020","Kapolda Metro Jaya","n",2019],["2020 \u2013 3 Jul 2023","Wakil Kepala Polri","n",2020],["Jan 2021 \u2013 Agu 2023","Wakil Komisaris Utama PT Pindad","b",2021.05],["Setelah Nov 2023","Wakil Presiden Direktur DMGP, DMBS, dan DMES (tanggal pasti belum diketahui)","s",2024],["Nov 2024","Komisaris Independen PT Terang Dunia Internusa Tbk","s",2024.85],["16 Jun 2025","Direktur SMART Tbk","s",2025.45]],
+  note:"Saat penugasan Cipanas jatuh ke DMGP (Jun 2022) ia masih menjabat Wakapolri. Ia belum tercantum di pengurus DMGE per November 2023. Belum ditemukan bukti ia terlibat dalam penugasan itu."},
+ sutij:{ini:"FS",items:[["2013 \u2013 2019","Kepala Balitbang ESDM","n",2013],["2019 \u2013 2020","Direktur Jenderal EBTKE, ESDM (membawahi panas bumi)","n",2019.5],["Periode belum dicek","Komisaris Indonesia Power, lalu Antam (sampai 2024)","b",2020.7],["6 Okt 2022","Komisaris Independen DSSA; Ketua Komite Manajemen Risiko","s",2022.77],["25 Jun 2024","Diangkat kembali sebagai Komisaris Independen DSSA","s",2024.48]],
+  note:"Sudah tidak jadi Dirjen saat Cipanas ditetapkan. Ia masuk DSSA sekitar empat bulan setelah penugasan ke DMGP. Tanggal ia berhenti sebagai Dirjen masih perlu dicek."},
+ evita:{ini:"EL",items:[["2006 \u2013 2008","Staf Ahli Menteri ESDM","n",2006],["2008 \u2013 2012","Direktur Jenderal Minyak dan Gas Bumi","n",2008],["Mei 2010 \u2013 Apr 2013","Komisaris Pertamina","b",2010.4],["16 Mei 2013","Komisaris Independen DSSA","s",2013.37],["Nov 2020","Ketua Dewan Pengawas BPDPKS (dana perkebunan sawit)","n",2020.85]],
+  note:"Mengurus migas, bukan panas bumi, dan masuk DSSA jauh sebelum DMGP berdiri. Jabatan BPDPKS dicantumkan sebagai jabatan lembaga negara; kaitannya dengan SMART belum dicek dan tidak boleh disimpulkan sebagai pelanggaran."},
+ simanj:{ini:"RS",items:[["2013 \u2013 2014","Komisaris PTPN VII","b",2013],["2013 \u2013 2019","Staf Khusus Menteri Keuangan","n",2013.1],["2014 \u2013 2019","Komisaris Antam","b",2014],["2019","Komisaris Independen DSSA; Ketua Komite Nominasi dan Remunerasi","s",2019.2],["2019 \u2013 2021","Staf Khusus Menteri Riset dan Teknologi/Kepala BRIN","n",2019.5]],
+  note:"Staf khusus menteri tidak memegang jabatan struktural. Apakah ini masuk \"fungsi yang menonjol\" menurut POJK 8/2023 belum dipastikan."}
+};
+var TCOL={n:"#e63946",b:"#c9a800",s:"#006a54",p:"#003d30"};
+var lastBtn=null;
+var SH={
+ gatot:[["2020 \u2013 Jul 2023","Wakil Kepala Polri","n"],["Jan 2021 \u2013 Agu 2023","Wakil Komisaris Utama Pindad","b"],["15 Jun 2022","Penugasan Cipanas jatuh ke DMGP","p"],["Setelah Nov 2023","Wakil Presdir DMGP, DMBS, DMES","s"],["Jun 2025","Direktur SMART","s"]],
+ sutij:[["2019 \u2013 2020","Dirjen EBTKE, ESDM","n"],["15 Jun 2022","Penugasan Cipanas jatuh ke DMGP","p"],["Okt 2022","Komisaris Independen DSSA","s"]],
+ evita:[["2008 \u2013 2012","Dirjen Migas, ESDM","n"],["2010 \u2013 2013","Komisaris Pertamina","b"],["Sejak Mei 2013","Komisaris Independen DSSA","s"],["15 Jun 2022","Penugasan Cipanas jatuh ke DMGP","p"]],
+ simanj:[["2013 \u2013 2019","Staf Khusus Menkeu","n"],["2019 \u2013 2021","Staf Khusus Menristek/BRIN","n"],["Sejak 2019","Komisaris Independen DSSA","s"]]
+};
+var SHN={gatot:"",sutij:"Sudah tidak menjabat Dirjen saat Cipanas ditetapkan (Jan 2022).",evita:"Mengurus migas, masuk DSSA jauh sebelum DMGP berdiri.",simanj:"Status PEP belum pasti (staf khusus, bukan jabatan struktural)."};
+var pop=document.getElementById("pop");
+function openTL(id,g){
+  var n=byId[id];
+  var av=document.getElementById("dav");
+  av.textContent=TL[id].ini;
+  if(PHOTO[id]){var im=new Image();im.alt="Foto "+n.l.join(" ");im.onload=function(){av.textContent="";av.appendChild(im);};im.src=PHOTO[id];}
+  document.getElementById("dn").textContent=n.l.join(" ");
+  document.getElementById("ds").textContent=DET[id].sub;
+  document.getElementById("dtl").innerHTML=SH[id].map(function(r){return '<li class="'+(r[2]==="p"?"p":"")+'" style="--c:'+TCOL[r[2]]+'"><span class="w">'+esc(r[0])+'</span><span class="t">'+esc(r[1])+'</span></li>';}).join("");
+  document.getElementById("dnote").textContent=(SHN[id]?SHN[id]+" ":"")+"PEP = penanda risiko, bukan tuduhan.";
+  pop.hidden=false;
+  var mr=map.getBoundingClientRect(),nr=g.getBoundingClientRect(),pw=pop.offsetWidth,ph=pop.offsetHeight;
+  var left=nr.right-mr.left+10;
+  if(left+pw>mr.width-8)left=nr.left-mr.left-pw-10;
+  if(left<8)left=Math.max(8,Math.min(mr.width-pw-8,nr.left-mr.left));
+  var top=nr.top-mr.top-20;
+  top=Math.max(8,Math.min(mr.height-ph-8,top));
+  pop.style.left=left+"px";pop.style.top=top+"px";
+}
+function closePop(){pop.hidden=true;}
+document.getElementById("dclose").onclick=closePop;document.addEventListener("keydown",function(e){if(e.key==="Escape")closePop();});
+build();applyFilter();render("dmgp");
+var first=true;
+function init(){
+  vp.style.transition="none";
+  if(map.clientWidth<700){fit({x:260,y:780,w:900,h:560},.96);}else{fit(REG.all,1);}
+  void vp.offsetWidth;vp.style.transition="";
+}
+init();
+var rt;window.addEventListener("resize",function(){clearTimeout(rt);rt=setTimeout(function(){fit(REG[state.filter]);},150);});
+})();
+</script>
+</body>
+</html>
