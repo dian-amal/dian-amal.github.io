@@ -35,7 +35,6 @@ html,body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans)
     <h1>Siapa di balik DMGP?</h1>
     <p>Dua jalur kepemilikan, satu perusahaan proyek di kaki Gunung Gede Pangrango, dan empat mantan pejabat negara di perusahaan-perusahaan terkait. Klik kotak mana pun untuk melihat rincian dan sumbernya.</p>
   </div>
-  <span class="draft">Draf untuk verifikasi</span>
 </header>
 <div class="bar" role="group" aria-label="Fokus peta">
   <button class="chip" data-f="all" aria-pressed="true">Semua</button>
@@ -149,6 +148,22 @@ ol.tl li.p::before{border-radius:3px;left:-15px}
 #pop ol.tl .w{font-size:12.5px}
 #pop ol.tl .t{font-size:14.5px}
 #pop .dn{padding:0 14px 12px;font-size:12.5px}
+</style>
+<style>
+/* lebar kolom artikel; peta dipas ke muatannya */
+.top,.bar,.legend,.wrap,.foot{max-width:780px;margin-left:auto;margin-right:auto}
+.top{padding:14px 16px 8px}
+.top h1{font-size:clamp(20px,3vw,26px)}
+.top p{font-size:15px}
+.bar{padding:10px 16px}
+.legend{padding:0 16px 10px;font-size:12.5px}
+.wrap{grid-template-columns:minmax(0,1fr);padding:0 16px 12px}
+.map{height:auto;min-height:0;aspect-ratio:1480/1255}
+#panel{max-height:none}
+.foot{padding:4px 16px 24px;font-size:13.5px}
+.top{border-bottom:0}
+body{border-top:4px solid var(--green)}
+@media (max-width:700px){.map{aspect-ratio:4/5}.tg{margin-left:0}}
 </style>
 <p class="foot"><strong>Cara membaca.</strong> Panah menunjuk dari pemilik ke yang dimiliki. Status politically exposed person (PEP) adalah penanda risiko, bukan tuduhan pelanggaran. Duduk di dewan komisaris induk usaha tidak berarti ikut memutuskan penugasan Cipanas; kami tidak menemukan bukti keterlibatan semacam itu. Data pengurus dan pemegang saham berasal dari profil perseroan di AHU Kementerian Hukum yang diminta pada 18 September 2026, ditambah laporan tahunan dan keterbukaan informasi DSSA.</p>
 
@@ -404,16 +419,23 @@ function render(id){
 }
 
 /* pan dan zoom */
-function apply(){if(typeof pop!=="undefined")pop.hidden=true;vp.style.transform="translate("+state.x+"px,"+state.y+"px) scale("+state.k+")";}
+var kmin=.2;
+function clampPan(){
+  var B=REG.all,cw=map.clientWidth,ch=map.clientHeight,k=state.k;
+  var w=B.w*k,h=B.h*k;
+  state.x=w<=cw?(cw-w)/2-B.x*k:Math.min(-B.x*k,Math.max(cw-(B.x+B.w)*k,state.x));
+  state.y=h<=ch?(ch-h)/2-B.y*k:Math.min(-B.y*k,Math.max(ch-(B.y+B.h)*k,state.y));
+}
+function apply(){clampPan();if(typeof pop!=="undefined")pop.hidden=true;vp.style.transform="translate("+state.x+"px,"+state.y+"px) scale("+state.k+")";}
 function fit(r,pad){
-  var cw=map.clientWidth,ch=map.clientHeight;
+  var cw=map.clientWidth,ch=map.clientHeight;kmin=Math.min(cw/REG.all.w,ch/REG.all.h);
   var k=Math.min(cw/r.w,ch/r.h)*(pad||.94);
-  k=Math.max(.25,Math.min(1.35,k));
+  k=Math.max(kmin,Math.min(1.6,k));
   state.k=k;state.x=(cw-r.w*k)/2-r.x*k;state.y=(ch-r.h*k)/2-r.y*k;apply();
 }
-var REG={all:{x:-80,y:30,w:1480,h:1300},sm:{x:-80,y:30,w:640,h:740},edc:{x:620,y:30,w:790,h:830},pep:{x:-80,y:330,w:900,h:760}};
+var REG={all:{x:-80,y:40,w:1480,h:1255},sm:{x:-80,y:30,w:640,h:740},edc:{x:620,y:30,w:790,h:830},pep:{x:-80,y:330,w:900,h:760}};
 function zoomAt(f,cx,cy){
-  var nk=Math.max(.25,Math.min(2.2,state.k*f)),r=nk/state.k;
+  var nk=Math.max(kmin,Math.min(2.2,state.k*f)),r=nk/state.k;
   state.x=cx-(cx-state.x)*r;state.y=cy-(cy-state.y)*r;state.k=nk;apply();
 }
 var pts={},moved=0,last=null,pinch=0,startNode=null;
@@ -443,7 +465,7 @@ svg.addEventListener("click",function(e){
   if(moved>6)return;
   var g=e.target.closest("[data-id]")||startNode;
   if(!g||!TL[g.dataset.id])closePop();
-  if(g){render(g.dataset.id);if(TL[g.dataset.id]){openTL(g.dataset.id,g);}else if(window.innerWidth<=900)panel.scrollIntoView({block:"nearest",behavior:"smooth"});}
+  if(g){render(g.dataset.id);if(TL[g.dataset.id]){openTL(g.dataset.id,g);}else panel.scrollIntoView({block:"nearest",behavior:"smooth"});}
 });
 svg.addEventListener("keydown",function(e){
   if(e.key==="Enter"||e.key===" "){var g=e.target.closest("[data-id]");if(g){e.preventDefault();render(g.dataset.id);if(TL[g.dataset.id]){openTL(g.dataset.id,g);}}}
@@ -511,7 +533,7 @@ build();applyFilter();render("dmgp");
 var first=true;
 function init(){
   vp.style.transition="none";
-  if(map.clientWidth<700){fit({x:260,y:780,w:900,h:560},.96);}else{fit(REG.all);}
+  if(map.clientWidth<700){fit({x:260,y:780,w:900,h:560},.96);}else{fit(REG.all,1);}
   void vp.offsetWidth;vp.style.transition="";
 }
 init();
